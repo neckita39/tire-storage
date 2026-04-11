@@ -105,10 +105,10 @@ export default function Sidebar({ onClose }: SidebarProps) {
             to={item.to}
             onClick={onClose}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              `flex items-center gap-3 py-2.5 text-sm transition-colors ${
                 isActive
-                  ? 'bg-amber-50 text-amber-800'
-                  : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900'
+                  ? 'bg-amber-50 text-amber-800 font-semibold border-l-3 border-amber-600 pl-2.5 pr-3 rounded-r-lg'
+                  : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900 font-medium px-3 rounded-lg'
               }`
             }
           >

@@ -41,7 +41,6 @@ interface OrderFormData {
   storage_until: string
   price: string
   notes: string
-  consent_given: boolean
 }
 
 function emptyFormData(): OrderFormData {
@@ -57,7 +56,6 @@ function emptyFormData(): OrderFormData {
     storage_until: '',
     price: '',
     notes: '',
-    consent_given: false,
   }
 }
 
@@ -74,7 +72,6 @@ function orderToFormData(order: Order): OrderFormData {
     storage_until: order.storage_until ? order.storage_until.slice(0, 10) : '',
     price: order.price != null ? String(order.price) : '',
     notes: order.notes,
-    consent_given: order.consent_given,
   }
 }
 
@@ -91,7 +88,7 @@ function formDataToPayload(fd: OrderFormData) {
     storage_until: fd.storage_until || null,
     price: fd.price ? Number(fd.price) : null,
     notes: fd.notes,
-    consent_given: fd.consent_given,
+    consent_given: true,
   }
 }
 
@@ -207,7 +204,7 @@ function OrderForm({ order, onClose }: OrderFormProps) {
         type="button"
         disabled={isSaving}
         onClick={(e) => handleSubmit(e as unknown as FormEvent, true)}
-        className="bg-stone-800 text-white font-medium px-4 py-2 rounded-lg hover:bg-stone-900 disabled:opacity-50 transition-colors text-sm"
+        className="bg-white text-stone-700 font-medium px-4 py-2 rounded-lg border border-stone-300 hover:bg-stone-50 disabled:opacity-50 transition-colors text-sm"
       >
         Сохранить и печатать
       </button>
@@ -301,16 +298,16 @@ function OrderForm({ order, onClose }: OrderFormProps) {
               error={fieldErrors.quantity}
             />
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">С дисками</label>
-              <label className="flex items-center gap-2 mt-1.5">
-                <input
-                  type="checkbox"
-                  checked={form.with_rims}
-                  onChange={(e) => setField('with_rims', e.target.checked)}
-                  className="rounded border-stone-300 text-amber-600 focus:ring-amber-500"
-                />
-                <span className="text-sm text-stone-600">Да, с дисками</span>
-              </label>
+              <label htmlFor="with_rims" className="block text-sm font-medium text-stone-700 mb-1">С дисками</label>
+              <select
+                id="with_rims"
+                value={form.with_rims ? 'yes' : 'no'}
+                onChange={(e) => setField('with_rims', e.target.value === 'yes')}
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+              >
+                <option value="no">Нет</option>
+                <option value="yes">Да</option>
+              </select>
             </div>
             <div>
               <label htmlFor="seasonality" className="block text-sm font-medium text-stone-700 mb-1">
@@ -338,7 +335,7 @@ function OrderForm({ order, onClose }: OrderFormProps) {
               value={form.received_date}
               onChange={(e) => setField('received_date', e.currentTarget.value)}
               error={fieldErrors.received_date}
-              hint="Если не заполнено — дата создания записи"
+              hint="Если не указана — текущая дата"
             />
             <FormField
               label="Срок хранения до"
@@ -347,18 +344,18 @@ function OrderForm({ order, onClose }: OrderFormProps) {
               value={form.storage_until}
               onChange={(e) => setField('storage_until', e.currentTarget.value)}
               error={fieldErrors.storage_until}
-              hint="Заполняется автоматически при выдаче"
+              hint="Заполняется при выдаче"
             />
             <FormField
-              label="Стоимость"
+              label="Стоимость, руб."
               name="price"
               type="number"
               min={0}
-              step="0.01"
+              step="1"
               value={form.price}
               onChange={(e) => setField('price', e.currentTarget.value)}
               error={fieldErrors.price}
-              placeholder="0.00"
+              placeholder=""
             />
           </div>
 
@@ -372,20 +369,6 @@ function OrderForm({ order, onClose }: OrderFormProps) {
             error={fieldErrors.notes}
           />
 
-          {/* Consent */}
-          {!isEdit && (
-            <label className="flex items-start gap-2">
-              <input
-                type="checkbox"
-                checked={form.consent_given}
-                onChange={(e) => setField('consent_given', e.target.checked)}
-                className="mt-0.5 rounded border-stone-300 text-amber-600 focus:ring-amber-500"
-              />
-              <span className="text-sm text-stone-600">
-                Клиент согласен на обработку персональных данных
-              </span>
-            </label>
-          )}
         </form>
 
         {/* Delete */}
@@ -589,10 +572,8 @@ export default function OrdersPage() {
     window.open(`/orders/${orderId}/print`, '_blank')
   }
 
-  // Show filters row
-  const [showFilters, setShowFilters] = useState(
-    !!(orderId || clientName || clientPhone || carPlate || status || seasonality),
-  )
+  // Show filters row — visible by default
+  const [showFilters, setShowFilters] = useState(true)
 
   void toast // ensure toast is used in scope for OrderForm
 
@@ -644,7 +625,7 @@ export default function OrdersPage() {
               type="text"
               value={orderId}
               onChange={(e) => setParam('order_id', e.target.value)}
-              placeholder="N заявки"
+              placeholder="№ заявки"
               className="rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
             <input
@@ -718,7 +699,7 @@ export default function OrdersPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-stone-50 border-b border-stone-200">
-                <th className="text-left px-4 py-3 font-medium text-stone-500">N</th>
+                <th className="text-left px-4 py-3 font-medium text-stone-500">&#8470;</th>
                 <th className="text-left px-4 py-3 font-medium text-stone-500">Клиент</th>
                 <th className="text-left px-4 py-3 font-medium text-stone-500">Авто</th>
                 <th className="text-left px-4 py-3 font-medium text-stone-500">Шины</th>
@@ -730,15 +711,33 @@ export default function OrdersPage() {
             </thead>
             <tbody className="divide-y divide-stone-100">
               {isLoading ? (
-                <tr>
-                  <td colSpan={8} className="text-center py-12 text-stone-400">
-                    Загрузка...
-                  </td>
-                </tr>
+                <>
+                  {Array.from({ length: 4 }, (_, i) => (
+                    <tr key={i}>
+                      {Array.from({ length: 8 }, (_, j) => (
+                        <td key={j} className="px-4 py-3">
+                          <div className="h-4 bg-stone-200 rounded animate-pulse" />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </>
               ) : !data?.orders?.length ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-12 text-stone-400">
-                    Записи не найдены
+                  <td colSpan={8} className="text-center py-16">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="w-12 h-12 mx-auto text-stone-300 mb-3">
+                      <circle cx="12" cy="12" r="10" />
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+                    </svg>
+                    <div className="text-stone-400 mb-1">Записей пока нет</div>
+                    <button
+                      type="button"
+                      onClick={() => setSlideOrder('new')}
+                      className="text-sm text-amber-600 hover:text-amber-800 transition-colors"
+                    >
+                      Создайте первую запись
+                    </button>
                   </td>
                 </tr>
               ) : (

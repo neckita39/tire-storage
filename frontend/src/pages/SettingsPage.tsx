@@ -70,7 +70,8 @@ export default function SettingsPage() {
 
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold text-stone-900 mb-6">Настройки</h1>
+      <h1 className="text-2xl font-bold text-stone-900 mb-1">Настройки</h1>
+      <p className="text-sm text-stone-500 mb-6">Реквизиты организации — данные для квитанций и политики обработки персональных данных</p>
 
       <div className="bg-white rounded-xl border border-stone-200 p-6">
         {generalError && (

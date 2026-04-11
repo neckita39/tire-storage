@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
 @keyframes slide-in {
   from {
     transform: translateX(100%);

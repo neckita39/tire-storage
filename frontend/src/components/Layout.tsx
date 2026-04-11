@@ -12,12 +12,12 @@ export default function Layout() {
     <ToastProvider>
       <div className="min-h-screen bg-stone-50">
         {/* Desktop sidebar */}
-        <div className="hidden md:fixed md:inset-y-0 md:flex md:w-60 md:flex-col z-30">
+        <div className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-60 lg:flex-col z-30">
           <Sidebar />
         </div>
 
         {/* Mobile top bar */}
-        <div className="md:hidden sticky top-0 z-20 flex items-center gap-3 bg-white border-b border-stone-200 px-4 py-3">
+        <div className="lg:hidden sticky top-0 z-20 flex items-center gap-3 bg-white border-b border-stone-200 px-4 py-3">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
@@ -34,7 +34,7 @@ export default function Layout() {
 
         {/* Mobile sidebar overlay */}
         {sidebarOpen && (
-          <div className="fixed inset-0 z-40 md:hidden">
+          <div className="fixed inset-0 z-40 lg:hidden">
             <div className="fixed inset-0 bg-black/30" onClick={() => setSidebarOpen(false)} />
             <div className="fixed inset-y-0 left-0 w-60 z-50">
               <Sidebar onClose={() => setSidebarOpen(false)} />
@@ -43,7 +43,7 @@ export default function Layout() {
         )}
 
         {/* Main content */}
-        <main className="md:ml-60 min-h-screen">
+        <main className="lg:ml-60 min-h-screen">
           <Outlet />
         </main>
       </div>
