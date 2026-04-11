@@ -60,3 +60,5 @@ static/output.css
 screenshots/
 .playwright-mcp/
 
+frontend/node_modules/
+frontend/dist/
