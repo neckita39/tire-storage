@@ -131,6 +131,35 @@ func main() {
 		return c.Redirect(302, "/orders")
 	})
 
+	// --- JSON API routes (for React SPA frontend) ---
+	// No CSRF middleware: session cookie with SameSite=Strict provides CSRF protection
+	// for same-origin JSON requests.
+	requireAuth := middleware.RequireAuthJSON(sessionStore)
+	requireSuperAdmin := middleware.RequireSuperAdminJSON()
+
+	api := e.Group("/api")
+	api.POST("/login", h.APILogin)
+
+	apiAuth := api.Group("", requireAuth)
+	apiAuth.POST("/logout", h.APILogout)
+	apiAuth.GET("/me", h.APIMe)
+	apiAuth.GET("/orders", h.APIOrdersList)
+	apiAuth.POST("/orders", h.APIOrderCreate)
+	apiAuth.GET("/orders/:id", h.APIOrderGet)
+	apiAuth.PUT("/orders/:id", h.APIOrderUpdate)
+	apiAuth.PATCH("/orders/:id/status", h.APIOrderUpdateStatus)
+	apiAuth.DELETE("/orders/:id", h.APIOrderDelete)
+
+	apiAdmin := apiAuth.Group("", requireSuperAdmin)
+	apiAdmin.GET("/users", h.APIUsersList)
+	apiAdmin.POST("/users", h.APIUserCreate)
+	apiAdmin.PUT("/users/:id", h.APIUserUpdate)
+	apiAdmin.PATCH("/users/:id/deactivate", h.APIUserDeactivate)
+	apiAdmin.PATCH("/users/:id/activate", h.APIUserActivate)
+	apiAdmin.GET("/settings", h.APISettingsGet)
+	apiAdmin.PUT("/settings", h.APISettingsSave)
+	apiAdmin.GET("/audit-log", h.APIAuditList)
+
 	log.Printf("Starting server on :%s", cfg.Port)
 	log.Fatal(e.Start(":" + cfg.Port))
 }

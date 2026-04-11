@@ -204,3 +204,50 @@ func RequireSuperAdmin() echo.MiddlewareFunc {
 		}
 	}
 }
+
+// RequireAuthJSON is middleware that checks for a valid session and returns
+// JSON 401 responses instead of redirects. Designed for API endpoints.
+func RequireAuthJSON(store *sessions.CookieStore) echo.MiddlewareFunc {
+	return func(next echo.HandlerFunc) echo.HandlerFunc {
+		return func(c echo.Context) error {
+			sess, err := store.Get(c.Request(), sessionName)
+			if err != nil || sess.IsNew {
+				return c.JSON(http.StatusUnauthorized, map[string]interface{}{
+					"error": "Не авторизован",
+				})
+			}
+
+			userID, ok := sess.Values["user_id"].(int)
+			if !ok || userID == 0 {
+				return c.JSON(http.StatusUnauthorized, map[string]interface{}{
+					"error": "Не авторизован",
+				})
+			}
+
+			username, _ := sess.Values["username"].(string)
+			role, _ := sess.Values["role"].(string)
+
+			c.Set("user_id", userID)
+			c.Set("username", username)
+			c.Set("role", role)
+
+			return next(c)
+		}
+	}
+}
+
+// RequireSuperAdminJSON is middleware that checks the user has the super_admin role
+// and returns JSON 403 responses. Must be used after RequireAuthJSON.
+func RequireSuperAdminJSON() echo.MiddlewareFunc {
+	return func(next echo.HandlerFunc) echo.HandlerFunc {
+		return func(c echo.Context) error {
+			role, _ := c.Get("role").(string)
+			if role != "super_admin" {
+				return c.JSON(http.StatusForbidden, map[string]interface{}{
+					"error": "Доступ запрещён",
+				})
+			}
+			return next(c)
+		}
+	}
+}
