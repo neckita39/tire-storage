@@ -351,27 +351,7 @@ func Form(data UserFormData) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "</div><div class=\"mb-6\"><label for=\"role\" class=\"block text-sm font-medium text-stone-700 mb-1\">Роль</label> <select id=\"role\" name=\"role\" class=\"w-full px-3 py-2 border border-stone-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm\"><option value=\"admin\"")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if data.User == nil || data.User.Role == "admin" {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, " selected")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, ">Админ</option> <option value=\"super_admin\"")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if data.User != nil && data.User.Role == "super_admin" {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, " selected")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, ">Суперадмин</option></select></div><div class=\"flex gap-3\"><button type=\"submit\" class=\"px-6 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 transition-colors\">Сохранить</button> <a href=\"/users\" class=\"px-6 py-2 bg-stone-200 text-stone-700 text-sm font-medium rounded-md hover:bg-stone-300 text-center transition-colors\">Отмена</a></div></div></form>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "</div><input type=\"hidden\" name=\"role\" value=\"admin\"><div class=\"flex gap-3\"><button type=\"submit\" class=\"px-6 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 transition-colors\">Сохранить</button> <a href=\"/users\" class=\"px-6 py-2 bg-stone-200 text-stone-700 text-sm font-medium rounded-md hover:bg-stone-300 text-center transition-colors\">Отмена</a></div></div></form>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

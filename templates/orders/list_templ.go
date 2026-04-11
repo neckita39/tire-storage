@@ -89,7 +89,7 @@ func List(ordersList []model.Order, total int, page int, pageSize int, search st
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</p></div><a href=\"/orders/new\" class=\"inline-flex items-center px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 transition-colors\">Новая запись</a></div><!-- Search and filters --> <form id=\"filters-form\" class=\"bg-white rounded-lg shadow-sm border border-stone-200 p-4 mb-6\"><div class=\"flex flex-col gap-4\"><!-- Universal search --><div><input type=\"text\" name=\"search\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</p></div><a href=\"/orders/new\" class=\"inline-flex items-center px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 transition-colors\">+ Новая запись</a></div><!-- Search and filters --> <form id=\"filters-form\" class=\"bg-white rounded-lg shadow-sm border border-stone-200 p-4 mb-6\"><div class=\"flex flex-col gap-4\"><!-- Universal search --><div><input type=\"text\" name=\"search\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -102,7 +102,7 @@ func List(ordersList []model.Order, total int, page int, pageSize int, search st
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\" placeholder=\"Поиск по всем полям...\" class=\"w-full px-3 py-2 border border-stone-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm\" hx-get=\"/orders\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\" oninput=\"document.querySelectorAll('#filters-form .field-filter').forEach(el => el.value = '')\"></div><!-- Field filters --><div class=\"grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3\"><div><label class=\"block text-xs font-medium text-stone-500 mb-1\">N заявки</label> <input type=\"text\" name=\"order_id\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\" placeholder=\"Поиск по всем полям...\" class=\"w-full px-3 py-2 border border-stone-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm\" hx-get=\"/orders\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\" oninput=\"document.querySelectorAll('#filters-form .field-filter').forEach(el => el.value = '')\"></div><!-- Field filters --><div class=\"grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3\"><div><label class=\"block text-xs font-medium text-stone-500 mb-1\">№ заявки</label> <input type=\"text\" name=\"order_id\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -115,7 +115,7 @@ func List(ordersList []model.Order, total int, page int, pageSize int, search st
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" placeholder=\"N\" class=\"field-filter w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500\" hx-get=\"/orders\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\" oninput=\"document.querySelector('#filters-form input[name=search]').value = ''\"></div><div><label class=\"block text-xs font-medium text-stone-500 mb-1\">ФИО</label> <input type=\"text\" name=\"client_name\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" placeholder=\"№\" class=\"field-filter w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500\" hx-get=\"/orders\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\" oninput=\"document.querySelector('#filters-form input[name=search]').value = ''\"></div><div><label class=\"block text-xs font-medium text-stone-500 mb-1\">ФИО</label> <input type=\"text\" name=\"client_name\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -222,7 +222,7 @@ func List(ordersList []model.Order, total int, page int, pageSize int, search st
 				return templ_7745c5c3_Err
 			}
 			templ_7745c5c3_Err = Rows(ordersList, total, page, pageSize, search, status, seasonality,
-				clientName, clientPhone, carPlate, orderID).Render(ctx, templ_7745c5c3_Buffer)
+				clientName, clientPhone, carPlate, orderID, csrfToken).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

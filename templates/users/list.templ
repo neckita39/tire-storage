@@ -7,9 +7,9 @@ import (
 )
 
 templ List(usersList []model.User, currentUserID int, username string, role string, csrfToken string, flash string) {
-	@templates.Layout("Администраторы", username, role, csrfToken, flash) {
+	@templates.Layout("Администратористраторы", username, role, csrfToken, flash) {
 		<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
-			<h1 class="text-2xl font-bold text-stone-900">Администраторы</h1>
+			<h1 class="text-2xl font-bold text-stone-900">Администратористраторы</h1>
 			<a href="/users/new" class="inline-flex items-center px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 transition-colors">
 				Добавить администратора
 			</a>
@@ -32,9 +32,9 @@ templ List(usersList []model.User, currentUserID int, username string, role stri
 								<td class="px-4 py-3 text-sm text-stone-900 font-medium">{ u.Username }</td>
 								<td class="px-4 py-3 text-sm">
 									if u.IsSuperAdmin() {
-										<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">Суперадмин</span>
+										<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">Суперадминистратор</span>
 									} else {
-										<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Админ</span>
+										<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Администратор</span>
 									}
 								</td>
 								<td class="px-4 py-3 text-sm">

@@ -258,3 +258,12 @@ func (s *OrderStore) UpdateStatus(id int, status string, returnedDate *time.Time
 	}
 	return nil
 }
+
+func (s *OrderStore) Delete(id int) error {
+	_, err := s.db.Exec("DELETE FROM orders WHERE id = ?", id)
+	if err != nil {
+		return fmt.Errorf("delete order: %w", err)
+	}
+	s.search.DeleteIndex(id)
+	return nil
+}

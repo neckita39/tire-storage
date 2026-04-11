@@ -96,15 +96,6 @@ templ Layout(title string, username string, role string, csrfToken string, flash
 				</div>
 			</div>
 		</div>
-		<script>
-			function showConfirm(text, formId) {
-				Alpine.store('confirm', { text, formId });
-				const body = document.querySelector('[x-data]');
-				body.__x.$data.confirmText = text;
-				body.__x.$data.confirmAction = function() { document.getElementById(formId).submit(); };
-				body.__x.$data.confirmOpen = true;
-			}
-		</script>
 	</body>
 	</html>
 }

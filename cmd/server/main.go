@@ -105,6 +105,7 @@ func main() {
 	auth.GET("/orders/:id/edit", h.OrderEdit)
 	auth.POST("/orders/:id", h.OrderUpdate)
 	auth.POST("/orders/:id/status", h.OrderUpdateStatus)
+	auth.POST("/orders/:id/delete", h.OrderDelete)
 	auth.GET("/orders/:id/print", h.OrderPrint)
 
 	// Super admin routes

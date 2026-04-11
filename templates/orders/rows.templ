@@ -8,7 +8,7 @@ import (
 )
 
 templ Rows(orders []model.Order, total int, page int, pageSize int, search string, status string, seasonality string,
-	clientName string, clientPhone string, carPlate string, orderID string) {
+	clientName string, clientPhone string, carPlate string, orderID string, csrfToken string) {
 	<div class="bg-white rounded-lg shadow-sm border border-stone-200 overflow-hidden">
 		<div class="overflow-x-auto">
 			<table class="min-w-full divide-y divide-stone-200">
@@ -66,6 +66,11 @@ templ Rows(orders []model.Order, total int, page int, pageSize int, search strin
 							<td class="px-4 py-3 text-sm whitespace-nowrap text-right space-x-3">
 								<a href={ templ.SafeURL(fmt.Sprintf("/orders/%d/edit", order.ID)) } class="text-amber-600 hover:text-amber-800 font-medium">Изменить</a>
 								<a href={ templ.SafeURL(fmt.Sprintf("/orders/%d/print", order.ID)) } class="text-stone-500 hover:text-stone-700 font-medium">Печать</a>
+								<form id={ fmt.Sprintf("delete-order-%d", order.ID) } method="POST" action={ templ.SafeURL(fmt.Sprintf("/orders/%d/delete", order.ID)) } class="inline">
+									<input type="hidden" name="_csrf" value={ csrfToken }/>
+									<button type="button" class="text-red-500 hover:text-red-700 font-medium"
+										@click={ fmt.Sprintf("confirmText = 'Удалить запись №%d? Это действие нельзя отменить.'; confirmAction = () => document.getElementById('delete-order-%d').submit(); confirmOpen = true", order.ID, order.ID) }>Удалить</button>
+								</form>
 							</td>
 						</tr>
 					}

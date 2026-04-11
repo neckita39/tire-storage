@@ -57,7 +57,7 @@ func (h *Handler) OrdersList(c echo.Context) error {
 	// HTMX partial response
 	if c.Request().Header.Get("HX-Request") == "true" {
 		return orders.Rows(ordersList, total, page, pageSize, filter.Search, filter.Status, filter.Seasonality,
-			filter.ClientName, filter.ClientPhone, filter.CarPlate, intPtrToStr(filter.OrderID)).
+			filter.ClientName, filter.ClientPhone, filter.CarPlate, intPtrToStr(filter.OrderID), csrfToken(c)).
 			Render(c.Request().Context(), c.Response())
 	}
 
@@ -225,6 +225,21 @@ func (h *Handler) OrderUpdateStatus(c echo.Context) error {
 	}
 
 	h.setFlash(c, fmt.Sprintf("Запись №%d отмечена как выданная", id))
+	return c.Redirect(http.StatusFound, "/orders")
+}
+
+func (h *Handler) OrderDelete(c echo.Context) error {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, "Неверный ID")
+	}
+
+	if err := h.OrderStore.Delete(id); err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError, "Ошибка удаления")
+	}
+
+	h.logAudit(c, "delete", "order", &id, "")
+	h.setFlash(c, fmt.Sprintf("Запись №%d удалена", id))
 	return c.Redirect(http.StatusFound, "/orders")
 }
 
