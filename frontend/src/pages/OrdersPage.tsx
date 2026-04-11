@@ -21,7 +21,7 @@ function seasonLabel(s: string): string {
   }
 }
 
-function formatDate(iso: string): string {
+function formatDate(iso: string | null): string {
   if (!iso) return ''
   const d = new Date(iso)
   return d.toLocaleDateString('ru-RU')
@@ -32,7 +32,6 @@ function formatDate(iso: string): string {
 interface OrderFormData {
   client_name: string
   client_phone: string
-  client_address: string
   car_plate: string
   tire_name: string
   quantity: number
@@ -41,7 +40,6 @@ interface OrderFormData {
   received_date: string
   storage_until: string
   price: string
-  tire_condition: string
   notes: string
   consent_given: boolean
 }
@@ -50,16 +48,14 @@ function emptyFormData(): OrderFormData {
   return {
     client_name: '',
     client_phone: '',
-    client_address: '',
     car_plate: '',
     tire_name: '',
     quantity: 4,
     with_rims: false,
     seasonality: '',
-    received_date: new Date().toISOString().slice(0, 10),
+    received_date: '',
     storage_until: '',
     price: '',
-    tire_condition: '',
     notes: '',
     consent_given: false,
   }
@@ -69,7 +65,6 @@ function orderToFormData(order: Order): OrderFormData {
   return {
     client_name: order.client_name,
     client_phone: order.client_phone,
-    client_address: order.client_address,
     car_plate: order.car_plate,
     tire_name: order.tire_name,
     quantity: order.quantity,
@@ -78,7 +73,6 @@ function orderToFormData(order: Order): OrderFormData {
     received_date: order.received_date ? order.received_date.slice(0, 10) : '',
     storage_until: order.storage_until ? order.storage_until.slice(0, 10) : '',
     price: order.price != null ? String(order.price) : '',
-    tire_condition: order.tire_condition,
     notes: order.notes,
     consent_given: order.consent_given,
   }
@@ -88,16 +82,14 @@ function formDataToPayload(fd: OrderFormData) {
   return {
     client_name: fd.client_name,
     client_phone: fd.client_phone,
-    client_address: fd.client_address,
     car_plate: fd.car_plate,
     tire_name: fd.tire_name,
     quantity: fd.quantity,
     with_rims: fd.with_rims,
     seasonality: fd.seasonality,
-    received_date: fd.received_date,
+    received_date: fd.received_date || null,
     storage_until: fd.storage_until || null,
     price: fd.price ? Number(fd.price) : null,
-    tire_condition: fd.tire_condition,
     notes: fd.notes,
     consent_given: fd.consent_given,
   }
@@ -274,20 +266,14 @@ function OrderForm({ order, onClose }: OrderFormProps) {
               error={fieldErrors.client_phone}
             />
             <FormField
-              label="Адрес"
-              name="client_address"
-              value={form.client_address}
-              onChange={(e) => setField('client_address', e.currentTarget.value)}
-              error={fieldErrors.client_address}
-            />
-            <FormField
               label="Номер авто"
               name="car_plate"
               required
               value={form.car_plate}
               onChange={(e) => setField('car_plate', e.currentTarget.value.toUpperCase())}
               error={fieldErrors.car_plate}
-              placeholder="А000АА 00"
+              placeholder="А123БВ39"
+              hint="Формат: А123БВ39"
               className="font-mono"
             />
           </div>
@@ -349,10 +335,10 @@ function OrderForm({ order, onClose }: OrderFormProps) {
               label="Дата приёма"
               name="received_date"
               type="date"
-              required
               value={form.received_date}
               onChange={(e) => setField('received_date', e.currentTarget.value)}
               error={fieldErrors.received_date}
+              hint="Если не заполнено — дата создания записи"
             />
             <FormField
               label="Срок хранения до"
@@ -361,6 +347,7 @@ function OrderForm({ order, onClose }: OrderFormProps) {
               value={form.storage_until}
               onChange={(e) => setField('storage_until', e.currentTarget.value)}
               error={fieldErrors.storage_until}
+              hint="Заполняется автоматически при выдаче"
             />
             <FormField
               label="Стоимость"
@@ -373,18 +360,11 @@ function OrderForm({ order, onClose }: OrderFormProps) {
               error={fieldErrors.price}
               placeholder="0.00"
             />
-            <FormField
-              label="Состояние / дефекты"
-              name="tire_condition"
-              value={form.tire_condition}
-              onChange={(e) => setField('tire_condition', e.currentTarget.value)}
-              error={fieldErrors.tire_condition}
-            />
           </div>
 
           {/* Notes */}
           <FormField
-            label="Примечания"
+            label="Примечания / состояние"
             name="notes"
             multiline
             value={form.notes}

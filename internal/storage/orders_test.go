@@ -18,21 +18,19 @@ func TestOrderStore_CreateAndGetByID(t *testing.T) {
 	price := 150000 // 1500.00 rubles
 
 	order := &model.Order{
-		ClientName:    "Иванов Иван",
-		ClientPhone:   "+79001234567",
-		ClientAddress: "г. Москва, ул. Пушкина, д. 1",
-		CarPlate:      "А123БВ777",
-		TireName:      "Michelin X-Ice",
-		TireCondition: "хорошее",
-		Quantity:      4,
-		WithRims:      true,
-		Seasonality:   "winter",
-		ReceivedDate:  now,
-		Price:         &price,
-		Status:        "stored",
-		ConsentGiven:  true,
-		Notes:         "Хранить бережно",
-		CreatedBy:     userID,
+		ClientName:   "Иванов Иван",
+		ClientPhone:  "+79001234567",
+		CarPlate:     "А123БВ777",
+		TireName:     "Michelin X-Ice",
+		Quantity:     4,
+		WithRims:     true,
+		Seasonality:  "winter",
+		ReceivedDate: now,
+		Price:        &price,
+		Status:       "stored",
+		ConsentGiven: true,
+		Notes:        "Хранить бережно",
+		CreatedBy:    userID,
 	}
 
 	// Create
@@ -63,9 +61,6 @@ func TestOrderStore_CreateAndGetByID(t *testing.T) {
 	}
 	if got.ClientPhone != "+79001234567" {
 		t.Errorf("ClientPhone = %q, want %q", got.ClientPhone, "+79001234567")
-	}
-	if got.ClientAddress != "г. Москва, ул. Пушкина, д. 1" {
-		t.Errorf("ClientAddress = %q, want %q", got.ClientAddress, "г. Москва, ул. Пушкина, д. 1")
 	}
 	if got.CarPlate != "А123БВ777" {
 		t.Errorf("CarPlate = %q, want %q", got.CarPlate, "А123БВ777")

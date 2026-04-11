@@ -5,28 +5,26 @@ import (
 	"time"
 )
 
-// Order represents a tire storage order with decrypted client data.
+// Order represents a tire storage order.
 type Order struct {
-	ID            int
-	ClientName    string     // decrypted
-	ClientPhone   string     // decrypted
-	ClientAddress string     // decrypted
-	CarPlate      string     // decrypted
-	TireName      string
-	TireCondition string
-	Quantity      int
-	WithRims      bool
-	Seasonality   string     // "winter", "summer", "allseason", ""
-	ReceivedDate  time.Time
-	StorageUntil  *time.Time
-	Price         *int       // in kopecks, nil if not set
-	Status        string     // "stored" or "returned"
-	ReturnedDate  *time.Time
-	ConsentGiven  bool
-	Notes         string
-	CreatedBy     int
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
+	ID           int
+	ClientName   string
+	ClientPhone  string
+	CarPlate     string
+	TireName     string
+	Quantity     int
+	WithRims     bool
+	Seasonality  string     // "winter", "summer", "allseason", ""
+	ReceivedDate time.Time
+	StorageUntil *time.Time
+	Price        *int       // in kopecks, nil if not set
+	Status       string     // "stored" or "returned"
+	ReturnedDate *time.Time
+	ConsentGiven bool
+	Notes        string
+	CreatedBy    int
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
 }
 
 // SeasonalityDisplay returns the Russian text for the seasonality.

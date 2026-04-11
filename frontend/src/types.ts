@@ -2,14 +2,12 @@ export interface Order {
   id: number
   client_name: string
   client_phone: string
-  client_address: string
   car_plate: string
   tire_name: string
-  tire_condition: string
   quantity: number
   with_rims: boolean
   seasonality: '' | 'winter' | 'summer' | 'allseason'
-  received_date: string
+  received_date: string | null
   storage_until: string | null
   price: number | null
   status: 'stored' | 'returned'

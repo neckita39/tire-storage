@@ -108,7 +108,11 @@ templ receiptContent(data PrintData) {
 
 	<div class="receipt-title">Квитанция о хранении шин</div>
 	<div class="receipt-number">
-		{ fmt.Sprintf("№ %d от %s", data.Order.ID, data.Order.ReceivedDate.Format("02.01.2006")) }
+		if !data.Order.ReceivedDate.IsZero() {
+			{ fmt.Sprintf("№ %d от %s", data.Order.ID, data.Order.ReceivedDate.Format("02.01.2006")) }
+		} else {
+			{ fmt.Sprintf("№ %d от %s", data.Order.ID, data.Order.CreatedAt.Format("02.01.2006")) }
+		}
 	</div>
 
 	<div class="section-title">Данные клиента</div>
@@ -120,10 +124,6 @@ templ receiptContent(data PrintData) {
 		<tr>
 			<th>Телефон</th>
 			<td>{ data.Order.ClientPhone }</td>
-		</tr>
-		<tr>
-			<th>Адрес</th>
-			<td>{ data.Order.ClientAddress }</td>
 		</tr>
 		<tr>
 			<th>Номер авто</th>
@@ -149,17 +149,25 @@ templ receiptContent(data PrintData) {
 			<th>Сезонность</th>
 			<td>{ data.Order.SeasonalityDisplay() }</td>
 		</tr>
-		<tr>
-			<th>Состояние</th>
-			<td>{ data.Order.TireCondition }</td>
-		</tr>
+		if data.Order.Notes != "" {
+			<tr>
+				<th>Примечания</th>
+				<td>{ data.Order.Notes }</td>
+			</tr>
+		}
 	</table>
 
 	<div class="section-title">Условия хранения</div>
 	<table class="data-table">
 		<tr>
 			<th>Дата приёма</th>
-			<td>{ data.Order.ReceivedDate.Format("02.01.2006") }</td>
+			<td>
+				if !data.Order.ReceivedDate.IsZero() {
+					{ data.Order.ReceivedDate.Format("02.01.2006") }
+				} else {
+					{ data.Order.CreatedAt.Format("02.01.2006") }
+				}
+			</td>
 		</tr>
 		<tr>
 			<th>Срок хранения до</th>

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -13,27 +14,33 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
+// carPlateRE validates Russian car plate format: А123БВ39
+var carPlateRE = regexp.MustCompile(`^[АВЕКМНОРСТУХавекмнорстух]\d{3}[АВЕКМНОРСТУХавекмнорстух]{2}\d{2,3}$`)
+
 // orderJSON converts an Order to a JSON-friendly map.
 // Dates are formatted as "YYYY-MM-DD" strings (or null).
 // Timestamps are formatted as RFC3339 strings.
 // Price stays as int (kopecks) or null.
 func orderJSON(o *model.Order) map[string]interface{} {
+	var receivedDate interface{}
+	if !o.ReceivedDate.IsZero() {
+		receivedDate = o.ReceivedDate.Format("2006-01-02")
+	}
+
 	m := map[string]interface{}{
-		"id":             o.ID,
-		"client_name":    o.ClientName,
-		"client_phone":   o.ClientPhone,
-		"client_address": o.ClientAddress,
-		"car_plate":      o.CarPlate,
-		"tire_name":      o.TireName,
-		"tire_condition":  o.TireCondition,
-		"quantity":       o.Quantity,
+		"id":            o.ID,
+		"client_name":   o.ClientName,
+		"client_phone":  o.ClientPhone,
+		"car_plate":     o.CarPlate,
+		"tire_name":     o.TireName,
+		"quantity":      o.Quantity,
 		"with_rims":     o.WithRims,
 		"seasonality":   o.Seasonality,
-		"received_date":  o.ReceivedDate.Format("2006-01-02"),
-		"storage_until":  nil,
+		"received_date": receivedDate,
+		"storage_until": nil,
 		"price":         nil,
 		"status":        o.Status,
-		"returned_date":  nil,
+		"returned_date": nil,
 		"consent_given": o.ConsentGiven,
 		"notes":         o.Notes,
 		"created_by":    o.CreatedBy,
@@ -130,19 +137,17 @@ func (h *Handler) APIOrderGet(c echo.Context) error {
 
 // apiOrderRequest represents the JSON body for creating/updating an order.
 type apiOrderRequest struct {
-	ClientName    string `json:"client_name"`
-	ClientPhone   string `json:"client_phone"`
-	ClientAddress string `json:"client_address"`
-	CarPlate      string `json:"car_plate"`
-	TireName      string `json:"tire_name"`
-	TireCondition string `json:"tire_condition"`
-	Quantity      int    `json:"quantity"`
-	WithRims      bool   `json:"with_rims"`
-	Seasonality   string `json:"seasonality"`
-	ReceivedDate  string `json:"received_date"`
-	StorageUntil  string `json:"storage_until"`
-	Price         *int   `json:"price"`
-	Notes         string `json:"notes"`
+	ClientName   string `json:"client_name"`
+	ClientPhone  string `json:"client_phone"`
+	CarPlate     string `json:"car_plate"`
+	TireName     string `json:"tire_name"`
+	Quantity     int    `json:"quantity"`
+	WithRims     bool   `json:"with_rims"`
+	Seasonality  string `json:"seasonality"`
+	ReceivedDate string `json:"received_date"`
+	StorageUntil string `json:"storage_until"`
+	Price        *int   `json:"price"`
+	Notes        string `json:"notes"`
 }
 
 // parseAPIOrder validates the JSON order request and returns an Order plus any validation errors.
@@ -150,24 +155,22 @@ func (h *Handler) parseAPIOrder(req *apiOrderRequest) (*model.Order, map[string]
 	errs := make(map[string]string)
 
 	order := &model.Order{
-		ClientName:    strings.TrimSpace(req.ClientName),
-		ClientPhone:   strings.TrimSpace(req.ClientPhone),
-		ClientAddress: strings.TrimSpace(req.ClientAddress),
-		CarPlate:      strings.TrimSpace(req.CarPlate),
-		TireName:      strings.TrimSpace(req.TireName),
-		TireCondition: strings.TrimSpace(req.TireCondition),
-		Seasonality:   req.Seasonality,
-		Notes:         strings.TrimSpace(req.Notes),
-		ConsentGiven:  true, // Auto-set consent
-		WithRims:      req.WithRims,
+		ClientName:  strings.TrimSpace(req.ClientName),
+		ClientPhone: strings.TrimSpace(req.ClientPhone),
+		CarPlate:    strings.TrimSpace(req.CarPlate),
+		TireName:    strings.TrimSpace(req.TireName),
+		Seasonality: req.Seasonality,
+		Notes:       strings.TrimSpace(req.Notes),
+		ConsentGiven: true, // Auto-set consent
+		WithRims:    req.WithRims,
 	}
 
 	// Required fields
 	if order.ClientName == "" {
-		errs["client_name"] = "Обязательное поле"
+		errs["client_name"] = "ФИО клиента — обязательное поле"
 	}
 	if order.ClientPhone == "" {
-		errs["client_phone"] = "Обязательное поле"
+		errs["client_phone"] = "Введите номер в формате +7 (XXX) XXX-XX-XX"
 	} else {
 		// Phone normalization: strip non-digits, validate RU format, normalize to +7XXXXXXXXXX
 		digits := strings.Map(func(r rune) rune {
@@ -185,22 +188,24 @@ func (h *Handler) parseAPIOrder(req *apiOrderRequest) (*model.Order, map[string]
 		}
 	}
 	if order.CarPlate == "" {
-		errs["car_plate"] = "Обязательное поле"
+		errs["car_plate"] = "Номер авто в формате А123БВ39 (русские буквы)"
+	} else if !carPlateRE.MatchString(order.CarPlate) {
+		errs["car_plate"] = "Номер авто в формате А123БВ39 (русские буквы)"
 	}
 	if order.TireName == "" {
-		errs["tire_name"] = "Обязательное поле"
+		errs["tire_name"] = "Название шин — обязательное поле"
 	}
 
 	// Quantity
 	if req.Quantity < 1 {
-		errs["quantity"] = "Должно быть положительным числом"
+		errs["quantity"] = "Количество должно быть больше 0"
 	} else {
 		order.Quantity = req.Quantity
 	}
 
-	// Received date
+	// Received date — optional, defaults to today
 	if req.ReceivedDate == "" {
-		errs["received_date"] = "Обязательное поле"
+		order.ReceivedDate = time.Now().Truncate(24 * time.Hour)
 	} else {
 		rd, err := time.Parse("2006-01-02", req.ReceivedDate)
 		if err != nil {

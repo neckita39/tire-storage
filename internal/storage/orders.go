@@ -38,15 +38,20 @@ func NewOrderStore(db *sql.DB, search *SearchStore) *OrderStore {
 
 // Create inserts a new order into the database.
 func (s *OrderStore) Create(order *model.Order) error {
+	// If received_date is zero, default to now
+	if order.ReceivedDate.IsZero() {
+		order.ReceivedDate = time.Now().Truncate(24 * time.Hour)
+	}
+
 	result, err := s.db.Exec(`
 		INSERT INTO orders (
-			client_name, client_phone, client_address, car_plate,
-			tire_name, tire_condition, quantity, with_rims, seasonality,
+			client_name, client_phone, car_plate,
+			tire_name, quantity, with_rims, seasonality,
 			received_date, storage_until, price, status, returned_date,
 			consent_given, notes, created_by
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		order.ClientName, order.ClientPhone, order.ClientAddress, order.CarPlate,
-		order.TireName, order.TireCondition, order.Quantity, order.WithRims, order.Seasonality,
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		order.ClientName, order.ClientPhone, order.CarPlate,
+		order.TireName, order.Quantity, order.WithRims, order.Seasonality,
 		order.ReceivedDate, order.StorageUntil, order.Price, order.Status, order.ReturnedDate,
 		order.ConsentGiven, order.Notes, order.CreatedBy,
 	)
@@ -74,13 +79,13 @@ func (s *OrderStore) Create(order *model.Order) error {
 func (s *OrderStore) Update(order *model.Order) error {
 	_, err := s.db.Exec(`
 		UPDATE orders SET
-			client_name = ?, client_phone = ?, client_address = ?, car_plate = ?,
-			tire_name = ?, tire_condition = ?, quantity = ?, with_rims = ?, seasonality = ?,
+			client_name = ?, client_phone = ?, car_plate = ?,
+			tire_name = ?, quantity = ?, with_rims = ?, seasonality = ?,
 			received_date = ?, storage_until = ?, price = ?, status = ?, returned_date = ?,
 			consent_given = ?, notes = ?
 		WHERE id = ?`,
-		order.ClientName, order.ClientPhone, order.ClientAddress, order.CarPlate,
-		order.TireName, order.TireCondition, order.Quantity, order.WithRims, order.Seasonality,
+		order.ClientName, order.ClientPhone, order.CarPlate,
+		order.TireName, order.Quantity, order.WithRims, order.Seasonality,
 		order.ReceivedDate, order.StorageUntil, order.Price, order.Status, order.ReturnedDate,
 		order.ConsentGiven, order.Notes,
 		order.ID,
@@ -104,14 +109,14 @@ func (s *OrderStore) GetByID(id int) (*model.Order, error) {
 	var o model.Order
 
 	err := s.db.QueryRow(`
-		SELECT id, client_name, client_phone, client_address, car_plate,
-			tire_name, tire_condition, quantity, with_rims, seasonality,
+		SELECT id, client_name, client_phone, car_plate,
+			tire_name, quantity, with_rims, seasonality,
 			received_date, storage_until, price, status, returned_date,
 			consent_given, notes, created_by, created_at, updated_at
 		FROM orders WHERE id = ?`, id,
 	).Scan(
-		&o.ID, &o.ClientName, &o.ClientPhone, &o.ClientAddress, &o.CarPlate,
-		&o.TireName, &o.TireCondition, &o.Quantity, &o.WithRims, &o.Seasonality,
+		&o.ID, &o.ClientName, &o.ClientPhone, &o.CarPlate,
+		&o.TireName, &o.Quantity, &o.WithRims, &o.Seasonality,
 		&o.ReceivedDate, &o.StorageUntil, &o.Price, &o.Status, &o.ReturnedDate,
 		&o.ConsentGiven, &o.Notes, &o.CreatedBy, &o.CreatedAt, &o.UpdatedAt,
 	)
@@ -198,8 +203,8 @@ func (s *OrderStore) List(filter OrderFilter) ([]model.Order, int, error) {
 
 	// Fetch rows
 	dataQuery := fmt.Sprintf(`
-		SELECT orders.id, orders.client_name, orders.client_phone, orders.client_address, orders.car_plate,
-			orders.tire_name, orders.tire_condition, orders.quantity, orders.with_rims, orders.seasonality,
+		SELECT orders.id, orders.client_name, orders.client_phone, orders.car_plate,
+			orders.tire_name, orders.quantity, orders.with_rims, orders.seasonality,
 			orders.received_date, orders.storage_until, orders.price, orders.status, orders.returned_date,
 			orders.consent_given, orders.notes, orders.created_by, orders.created_at, orders.updated_at
 		FROM orders %s %s
@@ -218,8 +223,8 @@ func (s *OrderStore) List(filter OrderFilter) ([]model.Order, int, error) {
 		var o model.Order
 
 		if err := rows.Scan(
-			&o.ID, &o.ClientName, &o.ClientPhone, &o.ClientAddress, &o.CarPlate,
-			&o.TireName, &o.TireCondition, &o.Quantity, &o.WithRims, &o.Seasonality,
+			&o.ID, &o.ClientName, &o.ClientPhone, &o.CarPlate,
+			&o.TireName, &o.Quantity, &o.WithRims, &o.Seasonality,
 			&o.ReceivedDate, &o.StorageUntil, &o.Price, &o.Status, &o.ReturnedDate,
 			&o.ConsentGiven, &o.Notes, &o.CreatedBy, &o.CreatedAt, &o.UpdatedAt,
 		); err != nil {
@@ -251,8 +256,12 @@ func (s *OrderStore) CountByStatus() (total int, stored int, returned int, err e
 }
 
 // UpdateStatus updates the status and returned_date of an order.
+// When marking as returned, also sets storage_until if it was not previously set.
 func (s *OrderStore) UpdateStatus(id int, status string, returnedDate *time.Time) error {
-	_, err := s.db.Exec("UPDATE orders SET status = ?, returned_date = ? WHERE id = ?", status, returnedDate, id)
+	_, err := s.db.Exec(`
+		UPDATE orders SET status = ?, returned_date = ?,
+			storage_until = CASE WHEN storage_until IS NULL AND ? = 'returned' THEN ? ELSE storage_until END
+		WHERE id = ?`, status, returnedDate, status, returnedDate, id)
 	if err != nil {
 		return fmt.Errorf("update status: %w", err)
 	}
