@@ -31,7 +31,9 @@ templ Rows(orders []model.Order, total int, page int, pageSize int, search strin
 						</tr>
 					}
 					for _, order := range orders {
-						<tr class="hover:bg-stone-50">
+						<tr class="hover:bg-stone-50 dblclick-row" style="cursor: pointer;"
+							data-edit-url={ fmt.Sprintf("/orders/%d/edit", order.ID) }
+							title="Двойной клик для редактирования">
 							<td class="px-4 py-3 text-sm text-stone-900">{ formatOrderID(order.ID) }</td>
 							<td class="px-4 py-3 text-sm">
 								<div class="text-stone-900">{ order.ClientName }</div>
@@ -111,6 +113,13 @@ templ Rows(orders []model.Order, total int, page int, pageSize int, search strin
 			}
 		</div>
 	</div>
+	<script>
+		document.querySelectorAll('.dblclick-row').forEach(function(row) {
+			row.addEventListener('dblclick', function() {
+				window.location = row.getAttribute('data-edit-url');
+			});
+		});
+	</script>
 }
 
 func formatOrderID(id int) string {

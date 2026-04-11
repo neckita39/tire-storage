@@ -33,49 +33,54 @@ templ List(ordersList []model.Order, total int, page int, pageSize int, search s
 						hx-trigger="keyup changed delay:300ms"
 						hx-target="#orders-table"
 						hx-include="#filters-form"
-						hx-push-url="false"/>
+						hx-push-url="false"
+						oninput="document.querySelectorAll('#filters-form .field-filter').forEach(el => el.value = '')"/>
 				</div>
 				<!-- Field filters -->
 				<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
 					<div>
 						<label class="block text-xs font-medium text-stone-500 mb-1">N заявки</label>
 						<input type="text" name="order_id" value={ orderID } placeholder="N"
-							class="w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+							class="field-filter w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
 							hx-get="/orders"
 							hx-trigger="keyup changed delay:300ms"
 							hx-target="#orders-table"
 							hx-include="#filters-form"
-							hx-push-url="false"/>
+							hx-push-url="false"
+							oninput="document.querySelector('#filters-form input[name=search]').value = ''"/>
 					</div>
 					<div>
 						<label class="block text-xs font-medium text-stone-500 mb-1">ФИО</label>
 						<input type="text" name="client_name" value={ clientName } placeholder="Имя"
-							class="w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+							class="field-filter w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
 							hx-get="/orders"
 							hx-trigger="keyup changed delay:300ms"
 							hx-target="#orders-table"
 							hx-include="#filters-form"
-							hx-push-url="false"/>
+							hx-push-url="false"
+							oninput="document.querySelector('#filters-form input[name=search]').value = ''"/>
 					</div>
 					<div>
 						<label class="block text-xs font-medium text-stone-500 mb-1">Телефон</label>
 						<input type="text" name="client_phone" value={ clientPhone } placeholder="Телефон"
-							class="w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+							class="field-filter w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
 							hx-get="/orders"
 							hx-trigger="keyup changed delay:300ms"
 							hx-target="#orders-table"
 							hx-include="#filters-form"
-							hx-push-url="false"/>
+							hx-push-url="false"
+							oninput="document.querySelector('#filters-form input[name=search]').value = ''"/>
 					</div>
 					<div>
 						<label class="block text-xs font-medium text-stone-500 mb-1">Номер авто</label>
 						<input type="text" name="car_plate" value={ carPlate } placeholder="Авто"
-							class="w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+							class="field-filter w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
 							hx-get="/orders"
 							hx-trigger="keyup changed delay:300ms"
 							hx-target="#orders-table"
 							hx-include="#filters-form"
-							hx-push-url="false"/>
+							hx-push-url="false"
+							oninput="document.querySelector('#filters-form input[name=search]').value = ''"/>
 					</div>
 					<div>
 						<label class="block text-xs font-medium text-stone-500 mb-1">Статус</label>
@@ -106,6 +111,18 @@ templ List(ordersList []model.Order, total int, page int, pageSize int, search s
 							<option value="allseason" selected?={ seasonality == "allseason" }>Всесезонная</option>
 						</select>
 					</div>
+				</div>
+				<!-- Search and Reset buttons -->
+				<div class="flex justify-end gap-2">
+					<button type="button"
+						hx-get="/orders"
+						hx-target="#orders-table"
+						hx-include="#filters-form"
+						hx-push-url="false"
+						class="px-3 py-1.5 bg-amber-600 text-white text-xs font-medium rounded-md hover:bg-amber-700 transition-colors">Найти</button>
+					<button type="button"
+						onclick="document.querySelectorAll('#filters-form input[type=text]').forEach(el => el.value = ''); document.querySelectorAll('#filters-form select').forEach(el => el.selectedIndex = 0); htmx.ajax('GET', '/orders', {target: '#orders-table', source: document.getElementById('filters-form'), values: {page_size: document.querySelector('#filters-form input[name=page_size]').value}})"
+						class="px-3 py-1.5 text-xs text-stone-500 hover:text-stone-700 font-medium">Сбросить</button>
 				</div>
 				<input type="hidden" name="page_size" value={ fmt.Sprintf("%d", pageSize) }/>
 			</div>

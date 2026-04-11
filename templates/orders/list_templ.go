@@ -102,59 +102,59 @@ func List(ordersList []model.Order, total int, page int, pageSize int, search st
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\" placeholder=\"Поиск по всем полям...\" class=\"w-full px-3 py-2 border border-stone-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm\" hx-get=\"/orders\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\"></div><!-- Field filters --><div class=\"grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3\"><div><label class=\"block text-xs font-medium text-stone-500 mb-1\">N заявки</label> <input type=\"text\" name=\"order_id\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\" placeholder=\"Поиск по всем полям...\" class=\"w-full px-3 py-2 border border-stone-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm\" hx-get=\"/orders\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\" oninput=\"document.querySelectorAll('#filters-form .field-filter').forEach(el => el.value = '')\"></div><!-- Field filters --><div class=\"grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3\"><div><label class=\"block text-xs font-medium text-stone-500 mb-1\">N заявки</label> <input type=\"text\" name=\"order_id\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(orderID)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/list.templ`, Line: 42, Col: 56}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/list.templ`, Line: 43, Col: 56}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" placeholder=\"N\" class=\"w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500\" hx-get=\"/orders\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\"></div><div><label class=\"block text-xs font-medium text-stone-500 mb-1\">ФИО</label> <input type=\"text\" name=\"client_name\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" placeholder=\"N\" class=\"field-filter w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500\" hx-get=\"/orders\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\" oninput=\"document.querySelector('#filters-form input[name=search]').value = ''\"></div><div><label class=\"block text-xs font-medium text-stone-500 mb-1\">ФИО</label> <input type=\"text\" name=\"client_name\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(clientName)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/list.templ`, Line: 52, Col: 62}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/list.templ`, Line: 54, Col: 62}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\" placeholder=\"Имя\" class=\"w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500\" hx-get=\"/orders\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\"></div><div><label class=\"block text-xs font-medium text-stone-500 mb-1\">Телефон</label> <input type=\"text\" name=\"client_phone\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\" placeholder=\"Имя\" class=\"field-filter w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500\" hx-get=\"/orders\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\" oninput=\"document.querySelector('#filters-form input[name=search]').value = ''\"></div><div><label class=\"block text-xs font-medium text-stone-500 mb-1\">Телефон</label> <input type=\"text\" name=\"client_phone\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(clientPhone)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/list.templ`, Line: 62, Col: 64}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/list.templ`, Line: 65, Col: 64}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" placeholder=\"Телефон\" class=\"w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500\" hx-get=\"/orders\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\"></div><div><label class=\"block text-xs font-medium text-stone-500 mb-1\">Номер авто</label> <input type=\"text\" name=\"car_plate\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" placeholder=\"Телефон\" class=\"field-filter w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500\" hx-get=\"/orders\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\" oninput=\"document.querySelector('#filters-form input[name=search]').value = ''\"></div><div><label class=\"block text-xs font-medium text-stone-500 mb-1\">Номер авто</label> <input type=\"text\" name=\"car_plate\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(carPlate)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/list.templ`, Line: 72, Col: 58}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/list.templ`, Line: 76, Col: 58}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\" placeholder=\"Авто\" class=\"w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500\" hx-get=\"/orders\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\"></div><div><label class=\"block text-xs font-medium text-stone-500 mb-1\">Статус</label> <select name=\"status\" class=\"w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500\" hx-get=\"/orders\" hx-trigger=\"change\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\"><option value=\"\">Все</option> <option value=\"stored\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\" placeholder=\"Авто\" class=\"field-filter w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500\" hx-get=\"/orders\" hx-trigger=\"keyup changed delay:300ms\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\" oninput=\"document.querySelector('#filters-form input[name=search]').value = ''\"></div><div><label class=\"block text-xs font-medium text-stone-500 mb-1\">Статус</label> <select name=\"status\" class=\"w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500\" hx-get=\"/orders\" hx-trigger=\"change\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\"><option value=\"\">Все</option> <option value=\"stored\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -204,14 +204,14 @@ func List(ordersList []model.Order, total int, page int, pageSize int, search st
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, ">Всесезонная</option></select></div></div><input type=\"hidden\" name=\"page_size\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, ">Всесезонная</option></select></div></div><!-- Search and Reset buttons --><div class=\"flex justify-end gap-2\"><button type=\"button\" hx-get=\"/orders\" hx-target=\"#orders-table\" hx-include=\"#filters-form\" hx-push-url=\"false\" class=\"px-3 py-1.5 bg-amber-600 text-white text-xs font-medium rounded-md hover:bg-amber-700 transition-colors\">Найти</button> <button type=\"button\" onclick=\"document.querySelectorAll('#filters-form input[type=text]').forEach(el => el.value = ''); document.querySelectorAll('#filters-form select').forEach(el => el.selectedIndex = 0); htmx.ajax('GET', '/orders', {target: '#orders-table', source: document.getElementById('filters-form'), values: {page_size: document.querySelector('#filters-form input[name=page_size]').value}})\" class=\"px-3 py-1.5 text-xs text-stone-500 hover:text-stone-700 font-medium\">Сбросить</button></div><input type=\"hidden\" name=\"page_size\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var11 string
 			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d", pageSize))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/list.templ`, Line: 110, Col: 77}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/list.templ`, Line: 127, Col: 77}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {

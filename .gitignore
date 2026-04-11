@@ -56,3 +56,7 @@ static/output.css
 # Server binary
 /server
 
+# Screenshots and Playwright MCP artifacts
+screenshots/
+.playwright-mcp/
+
