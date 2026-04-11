@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/gob"
 	"encoding/hex"
+	"fmt"
 	"net/http"
 	"sync"
 	"time"
@@ -125,6 +126,9 @@ func CreateSession(c echo.Context, store *sessions.CookieStore, user *model.User
 		// If existing session is corrupt, create a fresh one.
 		// store.New may return error but still returns a usable session.
 		sess, _ = store.New(c.Request(), sessionName)
+	}
+	if sess == nil {
+		return fmt.Errorf("failed to create session")
 	}
 
 	sess.Values["user_id"] = user.ID

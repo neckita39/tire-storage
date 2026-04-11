@@ -261,8 +261,9 @@ func (h *Handler) APIOrderCreate(c echo.Context) error {
 	}
 
 	if err := h.OrderStore.Create(order); err != nil {
+		c.Logger().Errorf("OrderCreate: %v", err)
 		return c.JSON(http.StatusInternalServerError, map[string]interface{}{
-			"error": "Ошибка сохранения: " + err.Error(),
+			"error": "Ошибка сохранения",
 		})
 	}
 
@@ -319,8 +320,9 @@ func (h *Handler) APIOrderUpdate(c echo.Context) error {
 	}
 
 	if err := h.OrderStore.Update(order); err != nil {
+		c.Logger().Errorf("OrderUpdate: %v", err)
 		return c.JSON(http.StatusInternalServerError, map[string]interface{}{
-			"error": "Ошибка сохранения: " + err.Error(),
+			"error": "Ошибка сохранения",
 		})
 	}
 

@@ -21,7 +21,16 @@ CREATE TABLE orders_new (
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-INSERT INTO orders_new SELECT id, client_name, client_phone, car_plate, tire_name, quantity, with_rims, seasonality, received_date, storage_until, price, status, returned_date, consent_given, notes, created_by, created_at, updated_at FROM orders;
+-- Merge client_address and tire_condition into notes before dropping columns
+INSERT INTO orders_new
+SELECT id, client_name, client_phone, car_plate, tire_name, quantity, with_rims, seasonality, received_date, storage_until, price, status, returned_date, consent_given,
+  CASE
+    WHEN COALESCE(tire_condition, '') != '' AND COALESCE(notes, '') != '' THEN tire_condition || '; ' || notes
+    WHEN COALESCE(tire_condition, '') != '' THEN tire_condition
+    WHEN COALESCE(notes, '') != '' THEN notes
+    ELSE ''
+  END,
+  created_by, created_at, updated_at FROM orders;
 
 DROP TABLE orders;
 ALTER TABLE orders_new RENAME TO orders;

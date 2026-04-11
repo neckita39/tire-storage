@@ -71,8 +71,9 @@ func (h *Handler) APISettingsSave(c echo.Context) error {
 
 	for key, value := range fields {
 		if err := h.SettingsStore.Set(key, value); err != nil {
+			c.Logger().Errorf("SettingsSave key=%s: %v", key, err)
 			return c.JSON(http.StatusInternalServerError, map[string]interface{}{
-				"error": "Ошибка сохранения: " + err.Error(),
+				"error": "Ошибка сохранения",
 			})
 		}
 	}

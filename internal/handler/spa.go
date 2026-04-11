@@ -17,6 +17,9 @@ func SPAMiddleware(dir string) echo.MiddlewareFunc {
 	fsys := os.DirFS(dir)
 	fileServer := http.FileServer(http.FS(fsys))
 
+	// Cache index.html at startup — it never changes at runtime
+	indexHTML, _ := os.ReadFile(dir + "/index.html")
+
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
 			path := c.Request().URL.Path
@@ -47,13 +50,11 @@ func SPAMiddleware(dir string) echo.MiddlewareFunc {
 				}
 			}
 
-			// File not found -- serve index.html (SPA fallback)
-			idx, err := os.ReadFile(dir + "/index.html")
-			if err != nil {
-				// No index.html available -- fall through to other routes
+			// File not found — serve cached index.html (SPA fallback)
+			if indexHTML == nil {
 				return next(c)
 			}
-			return c.HTMLBlob(http.StatusOK, idx)
+			return c.HTMLBlob(http.StatusOK, indexHTML)
 		}
 	}
 }
