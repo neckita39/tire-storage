@@ -10,6 +10,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import (
 	"fmt"
+	"net/url"
 	"tire-storage/internal/model"
 )
 
@@ -523,20 +524,20 @@ func auditTotalPages(total, pageSize int) int {
 }
 
 func auditPaginationURL(page int, dateFrom, dateTo, userID, action string) string {
-	url := fmt.Sprintf("/audit-log?page=%d", page)
+	u := fmt.Sprintf("/audit-log?page=%d", page)
 	if dateFrom != "" {
-		url += "&date_from=" + dateFrom
+		u += "&date_from=" + url.QueryEscape(dateFrom)
 	}
 	if dateTo != "" {
-		url += "&date_to=" + dateTo
+		u += "&date_to=" + url.QueryEscape(dateTo)
 	}
 	if userID != "" {
-		url += "&user_id=" + userID
+		u += "&user_id=" + url.QueryEscape(userID)
 	}
 	if action != "" {
-		url += "&action=" + action
+		u += "&action=" + url.QueryEscape(action)
 	}
-	return url
+	return u
 }
 
 var _ = templruntime.GeneratedTemplate

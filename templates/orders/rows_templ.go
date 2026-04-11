@@ -11,6 +11,7 @@ import templruntime "github.com/a-h/templ/runtime"
 import (
 	"fmt"
 	"math"
+	"net/url"
 	"tire-storage/internal/model"
 )
 
@@ -360,17 +361,17 @@ func pageRange(current, total int) []int {
 }
 
 func paginationURL(page int, search, status, seasonality string) string {
-	url := fmt.Sprintf("/orders?page=%d", page)
+	u := fmt.Sprintf("/orders?page=%d", page)
 	if search != "" {
-		url += "&search=" + search
+		u += "&search=" + url.QueryEscape(search)
 	}
 	if status != "" {
-		url += "&status=" + status
+		u += "&status=" + url.QueryEscape(status)
 	}
 	if seasonality != "" {
-		url += "&seasonality=" + seasonality
+		u += "&seasonality=" + url.QueryEscape(seasonality)
 	}
-	return url
+	return u
 }
 
 var _ = templruntime.GeneratedTemplate

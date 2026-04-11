@@ -51,7 +51,7 @@ func main() {
 	settingsStore := storage.NewSettingsStore(db)
 
 	// Create session store
-	sessionStore := middleware.NewSessionStore(cfg.SessionSecret, false)
+	sessionStore := middleware.NewSessionStore(cfg.SessionSecret, cfg.SecureCookie)
 
 	// Create login limiter
 	loginLimiter := middleware.NewLoginLimiter()

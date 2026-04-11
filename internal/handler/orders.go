@@ -72,6 +72,10 @@ func (h *Handler) OrderCreate(c echo.Context) error {
 	order.CreatedBy = userID
 	order.Status = "stored"
 
+	if !order.ConsentGiven {
+		errors["consent_given"] = "Необходимо получить согласие клиента на обработку персональных данных"
+	}
+
 	if len(errors) > 0 {
 		data := orders.OrderFormData{
 			Order:     order,

@@ -4,6 +4,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"os"
+	"strings"
 )
 
 // Config holds the application configuration.
@@ -12,6 +13,7 @@ type Config struct {
 	DatabasePath  string
 	SessionSecret string
 	Port          string
+	SecureCookie  bool
 }
 
 // Load reads configuration from environment variables with sensible defaults.
@@ -44,6 +46,13 @@ func Load() (*Config, error) {
 	// Validate session secret
 	if cfg.SessionSecret == "" {
 		return nil, fmt.Errorf("SESSION_SECRET environment variable is required")
+	}
+
+	// Secure cookie flag (default true)
+	secureCookieEnv := os.Getenv("SECURE_COOKIE")
+	cfg.SecureCookie = true
+	if strings.ToLower(secureCookieEnv) == "false" {
+		cfg.SecureCookie = false
 	}
 
 	return cfg, nil

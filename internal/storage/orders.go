@@ -197,7 +197,9 @@ func (s *OrderStore) List(filter OrderFilter) ([]model.Order, int, error) {
 	if filter.Search != "" {
 		join = "INNER JOIN orders_fts ON orders.id = orders_fts.rowid"
 		where = append(where, "orders_fts MATCH ?")
-		args = append(args, filter.Search)
+		// Sanitize for FTS5: wrap in quotes, escape internal quotes
+		sanitized := `"` + strings.ReplaceAll(filter.Search, `"`, `""`) + `"`
+		args = append(args, sanitized)
 	}
 
 	if filter.Status != "" {
