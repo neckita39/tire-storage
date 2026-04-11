@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from './client'
 import type { Order, OrdersResponse } from '../types'
 
@@ -13,6 +13,7 @@ export function useOrders(params: Record<string, string>) {
     queryKey: ['orders', params],
     queryFn: () =>
       apiGet<OrdersResponse>(`/api/orders${searchStr ? `?${searchStr}` : ''}`),
+    placeholderData: keepPreviousData,
   })
 }
 

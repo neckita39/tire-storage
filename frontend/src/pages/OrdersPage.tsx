@@ -136,7 +136,7 @@ function OrderForm({ order, onClose }: OrderFormProps) {
     const onSuccess = (data: { order: Order }) => {
       toast(isEdit ? 'Запись обновлена' : 'Запись создана')
       if (andPrint) {
-        window.open(`/orders/${data.order.id}/print`, '_blank')
+        window.location.href = `/orders/${data.order.id}/print`
       }
       onClose()
     }
@@ -376,7 +376,7 @@ function OrderForm({ order, onClose }: OrderFormProps) {
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              className="text-sm text-red-600 hover:text-red-800 transition-colors"
+              className="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors"
             >
               Удалить запись
             </button>
@@ -529,6 +529,7 @@ export default function OrdersPage() {
   }, [debouncedSearch, orderId, clientName, clientPhone, carPlate, status, seasonality, page, pageSize])
 
   const { data, isLoading } = useOrders(queryParams)
+  const showSkeleton = isLoading && !data // Only show skeleton on first load
 
   const setParam = useCallback(
     (key: string, value: string) => {
@@ -568,7 +569,7 @@ export default function OrdersPage() {
 
   function handlePrint(e: React.MouseEvent, orderId: number) {
     e.stopPropagation()
-    window.open(`/orders/${orderId}/print`, '_blank')
+    window.location.href = `/orders/${orderId}/print`
   }
 
   // Show filters row — visible by default
@@ -709,7 +710,7 @@ export default function OrdersPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
-              {isLoading ? (
+              {showSkeleton ? (
                 <>
                   {Array.from({ length: 4 }, (_, i) => (
                     <tr key={i}>
