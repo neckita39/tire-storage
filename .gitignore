@@ -53,5 +53,5 @@ Thumbs.db
 # Tailwind CSS output
 static/output.css
 
-# Templ generated files
-*_templ.go
+# Server binary
+/server

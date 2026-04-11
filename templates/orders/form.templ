@@ -1,0 +1,295 @@
+package orders
+
+import (
+	"fmt"
+	"tire-storage/internal/model"
+)
+
+type OrderFormData struct {
+	Order       *model.Order
+	IsEdit      bool
+	Errors      map[string]string
+	CSRFToken   string
+	Username    string
+	Role        string
+	Flash       string
+}
+
+templ Form(data OrderFormData) {
+	<!DOCTYPE html>
+	<html lang="ru">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+		if data.IsEdit {
+			<title>{ fmt.Sprintf("Редактирование записи №%d", data.Order.ID) } - Хранение шин</title>
+		} else {
+			<title>Новая запись - Хранение шин</title>
+		}
+		<link rel="stylesheet" href="/static/output.css"/>
+		<meta name="csrf-token" content={ data.CSRFToken }/>
+		<script src="/static/htmx.min.js"></script>
+		<script defer src="/static/alpine.min.js"></script>
+	</head>
+	<body class="bg-gray-50 min-h-screen">
+		@nav(data.Username, data.Role, data.CSRFToken)
+		<main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+			<h1 class="text-2xl font-bold text-gray-900 mb-6">
+				if data.IsEdit {
+					{ fmt.Sprintf("Редактирование записи №%d", data.Order.ID) }
+				} else {
+					Новая запись о хранении
+				}
+			</h1>
+			if data.Flash != "" {
+				<div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-md text-sm mb-6">
+					{ data.Flash }
+				</div>
+			}
+			if errMsg, ok := data.Errors["general"]; ok {
+				<div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm mb-6">
+					{ errMsg }
+				</div>
+			}
+			<form method="POST" action={ formAction(data) }>
+				<input type="hidden" name="_csrf" value={ data.CSRFToken }/>
+				<div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+						<div>
+							<div class="mb-4">
+								<label for="client_name" class="block text-sm font-medium text-gray-700 mb-1">
+									ФИО клиента <span class="text-red-500">*</span>
+								</label>
+								<input type="text" id="client_name" name="client_name" required
+									value={ fieldVal(data.Order, "client_name") }
+									class={ inputClass(data.Errors, "client_name") }/>
+								if errMsg, ok := data.Errors["client_name"]; ok {
+									<p class="text-red-500 text-xs mt-1">{ errMsg }</p>
+								}
+							</div>
+							<div class="mb-4">
+								<label for="client_phone" class="block text-sm font-medium text-gray-700 mb-1">
+									Телефон <span class="text-red-500">*</span>
+								</label>
+								<input type="tel" id="client_phone" name="client_phone" required placeholder="+7..."
+									value={ fieldVal(data.Order, "client_phone") }
+									class={ inputClass(data.Errors, "client_phone") }/>
+								if errMsg, ok := data.Errors["client_phone"]; ok {
+									<p class="text-red-500 text-xs mt-1">{ errMsg }</p>
+								}
+							</div>
+							<div class="mb-4">
+								<label for="client_address" class="block text-sm font-medium text-gray-700 mb-1">Адрес</label>
+								<input type="text" id="client_address" name="client_address"
+									value={ fieldVal(data.Order, "client_address") }
+									class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"/>
+							</div>
+							<div class="mb-4">
+								<label for="car_plate" class="block text-sm font-medium text-gray-700 mb-1">
+									Номер авто <span class="text-red-500">*</span>
+								</label>
+								<input type="text" id="car_plate" name="car_plate" required
+									value={ fieldVal(data.Order, "car_plate") }
+									class={ inputClass(data.Errors, "car_plate") }/>
+								if errMsg, ok := data.Errors["car_plate"]; ok {
+									<p class="text-red-500 text-xs mt-1">{ errMsg }</p>
+								}
+							</div>
+						</div>
+						<div>
+							<div class="mb-4">
+								<label for="tire_name" class="block text-sm font-medium text-gray-700 mb-1">
+									Название шин <span class="text-red-500">*</span>
+								</label>
+								<input type="text" id="tire_name" name="tire_name" required
+									value={ fieldVal(data.Order, "tire_name") }
+									class={ inputClass(data.Errors, "tire_name") }/>
+								if errMsg, ok := data.Errors["tire_name"]; ok {
+									<p class="text-red-500 text-xs mt-1">{ errMsg }</p>
+								}
+							</div>
+							<div class="mb-4">
+								<label for="quantity" class="block text-sm font-medium text-gray-700 mb-1">
+									Количество <span class="text-red-500">*</span>
+								</label>
+								<input type="number" id="quantity" name="quantity" required min="1"
+									value={ quantityVal(data.Order) }
+									class={ inputClass(data.Errors, "quantity") }/>
+								if errMsg, ok := data.Errors["quantity"]; ok {
+									<p class="text-red-500 text-xs mt-1">{ errMsg }</p>
+								}
+							</div>
+							<div class="mb-4">
+								<label for="with_rims" class="block text-sm font-medium text-gray-700 mb-1">С дисками</label>
+								<select id="with_rims" name="with_rims"
+									class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+									<option value="false" selected?={ data.Order == nil || !data.Order.WithRims }>Нет</option>
+									<option value="true" selected?={ data.Order != nil && data.Order.WithRims }>Да</option>
+								</select>
+							</div>
+							<div class="mb-4">
+								<label for="seasonality" class="block text-sm font-medium text-gray-700 mb-1">Сезонность</label>
+								<select id="seasonality" name="seasonality"
+									class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+									<option value="">--</option>
+									<option value="winter" selected?={ data.Order != nil && data.Order.Seasonality == "winter" }>Зимняя</option>
+									<option value="summer" selected?={ data.Order != nil && data.Order.Seasonality == "summer" }>Летняя</option>
+									<option value="allseason" selected?={ data.Order != nil && data.Order.Seasonality == "allseason" }>Всесезонная</option>
+								</select>
+							</div>
+							<div class="mb-4">
+								<label for="received_date" class="block text-sm font-medium text-gray-700 mb-1">
+									Дата приёма <span class="text-red-500">*</span>
+								</label>
+								<input type="date" id="received_date" name="received_date" required
+									value={ dateVal(data.Order, "received_date") }
+									class={ inputClass(data.Errors, "received_date") }/>
+								if errMsg, ok := data.Errors["received_date"]; ok {
+									<p class="text-red-500 text-xs mt-1">{ errMsg }</p>
+								}
+							</div>
+							<div class="mb-4">
+								<label for="storage_until" class="block text-sm font-medium text-gray-700 mb-1">Срок хранения до</label>
+								<input type="date" id="storage_until" name="storage_until"
+									value={ dateVal(data.Order, "storage_until") }
+									class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"/>
+							</div>
+							<div class="mb-4">
+								<label for="price" class="block text-sm font-medium text-gray-700 mb-1">Стоимость (руб.)</label>
+								<input type="number" id="price" name="price" min="0" step="1"
+									value={ priceVal(data.Order) }
+									class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"/>
+							</div>
+							<div class="mb-4">
+								<label for="tire_condition" class="block text-sm font-medium text-gray-700 mb-1">Состояние/дефекты</label>
+								<input type="text" id="tire_condition" name="tire_condition"
+									value={ fieldVal(data.Order, "tire_condition") }
+									class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"/>
+							</div>
+						</div>
+					</div>
+					<div class="mb-4">
+						<label for="notes" class="block text-sm font-medium text-gray-700 mb-1">Примечания</label>
+						<textarea id="notes" name="notes" rows="3"
+							class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">{ fieldVal(data.Order, "notes") }</textarea>
+					</div>
+				</div>
+				<div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+					<label class="flex items-start space-x-3">
+						<input type="checkbox" name="consent_given" value="true"
+							checked?={ data.Order != nil && data.Order.ConsentGiven }
+							class="mt-0.5 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"/>
+						<span class="text-sm text-gray-700">
+							Клиент дал согласие на обработку персональных данных
+							(<a href="/privacy-policy" target="_blank" class="text-blue-600 hover:text-blue-800 underline">политика обработки ПД</a>)
+						</span>
+					</label>
+					if errMsg, ok := data.Errors["consent_given"]; ok {
+						<p class="text-red-500 text-xs mt-1 ml-7">{ errMsg }</p>
+					}
+				</div>
+				if data.IsEdit && data.Order != nil && data.Order.Status == "stored" {
+					<div class="mb-6">
+						<form method="POST" action={ templ.SafeURL(fmt.Sprintf("/orders/%d/status", data.Order.ID)) } class="inline">
+							<input type="hidden" name="_csrf" value={ data.CSRFToken }/>
+							<button type="submit"
+								class="px-4 py-2 bg-yellow-500 text-white text-sm font-medium rounded-md hover:bg-yellow-600"
+								onclick="return confirm('Отметить заказ как выданный?')">
+								Отметить как выдано
+							</button>
+						</form>
+					</div>
+				}
+				<div class="flex flex-col sm:flex-row gap-3">
+					<button type="submit" name="action" value="save"
+						class="px-6 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700">
+						Сохранить
+					</button>
+					<button type="submit" name="action" value="save_and_print"
+						class="px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700">
+						Сохранить и печатать
+					</button>
+					<a href="/orders"
+						class="px-6 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300 text-center">
+						Отмена
+					</a>
+				</div>
+			</form>
+		</main>
+	</body>
+	</html>
+}
+
+func formAction(data OrderFormData) templ.SafeURL {
+	if data.IsEdit && data.Order != nil {
+		return templ.SafeURL(fmt.Sprintf("/orders/%d", data.Order.ID))
+	}
+	return "/orders"
+}
+
+func fieldVal(order *model.Order, field string) string {
+	if order == nil {
+		return ""
+	}
+	switch field {
+	case "client_name":
+		return order.ClientName
+	case "client_phone":
+		return order.ClientPhone
+	case "client_address":
+		return order.ClientAddress
+	case "car_plate":
+		return order.CarPlate
+	case "tire_name":
+		return order.TireName
+	case "tire_condition":
+		return order.TireCondition
+	case "notes":
+		return order.Notes
+	default:
+		return ""
+	}
+}
+
+func quantityVal(order *model.Order) string {
+	if order == nil {
+		return "4"
+	}
+	return fmt.Sprintf("%d", order.Quantity)
+}
+
+func priceVal(order *model.Order) string {
+	if order == nil || order.Price == nil {
+		return ""
+	}
+	// Convert kopecks to rubles for the input field
+	return fmt.Sprintf("%d", *order.Price/100)
+}
+
+func dateVal(order *model.Order, field string) string {
+	if order == nil {
+		return ""
+	}
+	switch field {
+	case "received_date":
+		if order.ReceivedDate.IsZero() {
+			return ""
+		}
+		return order.ReceivedDate.Format("2006-01-02")
+	case "storage_until":
+		if order.StorageUntil == nil {
+			return ""
+		}
+		return order.StorageUntil.Format("2006-01-02")
+	default:
+		return ""
+	}
+}
+
+func inputClass(errors map[string]string, field string) string {
+	base := "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+	if _, ok := errors[field]; ok {
+		return base + " border-red-300 focus:border-red-500"
+	}
+	return base + " border-gray-300 focus:border-blue-500"
+}

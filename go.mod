@@ -3,6 +3,7 @@ module tire-storage
 go 1.24.0
 
 require (
+	github.com/a-h/templ v0.3.1001
 	github.com/gorilla/sessions v1.4.0
 	github.com/labstack/echo/v4 v4.15.1
 	github.com/mattn/go-sqlite3 v1.14.42

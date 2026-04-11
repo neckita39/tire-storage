@@ -1,0 +1,191 @@
+package orders
+
+import (
+	"fmt"
+	"tire-storage/internal/model"
+)
+
+type PrintData struct {
+	Order       *model.Order
+	CompanyName string
+	CompanyINN  string
+	CompanyAddr string
+	CompanyPhone string
+	CompanyEmail string
+}
+
+templ Print(data PrintData) {
+	<!DOCTYPE html>
+	<html lang="ru">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+		<title>{ fmt.Sprintf("Печать квитанции №%d", data.Order.ID) }</title>
+		<style>
+			* { margin: 0; padding: 0; box-sizing: border-box; }
+			body { font-family: 'Times New Roman', Times, serif; font-size: 12pt; color: #000; padding: 20px; }
+			.no-print { margin-bottom: 20px; padding: 15px; background: #f5f5f5; border-radius: 8px; }
+			.no-print button { padding: 8px 20px; font-size: 14px; cursor: pointer; border: none; border-radius: 4px; margin-right: 10px; }
+			.no-print .btn-print { background: #2563eb; color: #fff; }
+			.no-print .btn-back { background: #e5e7eb; color: #374151; text-decoration: none; display: inline-block; padding: 8px 20px; font-size: 14px; border-radius: 4px; }
+			.no-print label { font-size: 14px; margin-left: 15px; cursor: pointer; }
+			.receipt { max-width: 700px; margin: 0 auto; page-break-inside: avoid; }
+			.receipt + .cut-line { border-top: 2px dashed #999; margin: 30px 0; text-align: center; color: #999; font-size: 10pt; padding-top: 5px; }
+			.company-header { text-align: center; margin-bottom: 15px; }
+			.company-header h2 { font-size: 14pt; margin-bottom: 3px; }
+			.company-header p { font-size: 10pt; color: #555; }
+			.receipt-title { text-align: center; font-size: 16pt; font-weight: bold; text-transform: uppercase; margin: 15px 0 5px; }
+			.receipt-number { text-align: center; font-size: 12pt; margin-bottom: 15px; }
+			.data-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+			.data-table th, .data-table td { border: 1px solid #333; padding: 5px 8px; text-align: left; font-size: 11pt; }
+			.data-table th { background: #f0f0f0; font-weight: bold; width: 40%; }
+			.section-title { font-size: 12pt; font-weight: bold; margin: 15px 0 8px; }
+			.consent-line { margin: 20px 0; font-size: 11pt; }
+			.signature-block { margin-top: 30px; }
+			.signature-line { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 11pt; }
+			.signature-line span:last-child { flex: 0 0 200px; border-bottom: 1px solid #000; }
+
+			@media print {
+				.no-print { display: none !important; }
+				body { padding: 0; }
+				.receipt { max-width: 100%; }
+				@page { size: A4; margin: 15mm; }
+				.receipt-page-break { page-break-before: always; }
+			}
+			@media print {
+				body.single-copy .second-receipt,
+				body.single-copy .cut-line { display: none !important; }
+			}
+		</style>
+	</head>
+	<body>
+		<div class="no-print">
+			<button class="btn-print" onclick="window.print()">Печать</button>
+			<a class="btn-back" href={ templ.SafeURL(fmt.Sprintf("/orders/%d/edit", data.Order.ID)) }>Назад к записи</a>
+			<label>
+				<input type="checkbox" id="single-copy" onchange="document.body.classList.toggle('single-copy', this.checked)"/>
+				Печатать только 1 копию
+			</label>
+		</div>
+
+		<div class="receipt">
+			@receiptContent(data)
+		</div>
+
+		<div class="cut-line">&#9986; линия отреза</div>
+
+		<div class="receipt second-receipt receipt-page-break">
+			@receiptContent(data)
+		</div>
+	</body>
+	</html>
+}
+
+templ receiptContent(data PrintData) {
+	<div class="company-header">
+		<h2>{ data.CompanyName }</h2>
+		if data.CompanyINN != "" {
+			<p>ИНН: { data.CompanyINN }</p>
+		}
+		if data.CompanyAddr != "" {
+			<p>{ data.CompanyAddr }</p>
+		}
+		if data.CompanyPhone != "" || data.CompanyEmail != "" {
+			<p>
+				if data.CompanyPhone != "" {
+					Тел.: { data.CompanyPhone }
+				}
+				if data.CompanyPhone != "" && data.CompanyEmail != "" {
+					{ " | " }
+				}
+				if data.CompanyEmail != "" {
+					Email: { data.CompanyEmail }
+				}
+			</p>
+		}
+	</div>
+
+	<div class="receipt-title">Квитанция о хранении шин</div>
+	<div class="receipt-number">
+		{ fmt.Sprintf("№ %d от %s", data.Order.ID, data.Order.ReceivedDate.Format("02.01.2006")) }
+	</div>
+
+	<div class="section-title">Данные клиента</div>
+	<table class="data-table">
+		<tr>
+			<th>ФИО</th>
+			<td>{ data.Order.ClientName }</td>
+		</tr>
+		<tr>
+			<th>Телефон</th>
+			<td>{ data.Order.ClientPhone }</td>
+		</tr>
+		<tr>
+			<th>Адрес</th>
+			<td>{ data.Order.ClientAddress }</td>
+		</tr>
+		<tr>
+			<th>Номер авто</th>
+			<td>{ data.Order.CarPlate }</td>
+		</tr>
+	</table>
+
+	<div class="section-title">Данные о шинах</div>
+	<table class="data-table">
+		<tr>
+			<th>Шины</th>
+			<td>{ data.Order.TireName }</td>
+		</tr>
+		<tr>
+			<th>Количество</th>
+			<td>{ fmt.Sprintf("%d", data.Order.Quantity) }</td>
+		</tr>
+		<tr>
+			<th>С дисками</th>
+			<td>{ data.Order.WithRimsDisplay() }</td>
+		</tr>
+		<tr>
+			<th>Сезонность</th>
+			<td>{ data.Order.SeasonalityDisplay() }</td>
+		</tr>
+		<tr>
+			<th>Состояние</th>
+			<td>{ data.Order.TireCondition }</td>
+		</tr>
+	</table>
+
+	<div class="section-title">Условия хранения</div>
+	<table class="data-table">
+		<tr>
+			<th>Дата приёма</th>
+			<td>{ data.Order.ReceivedDate.Format("02.01.2006") }</td>
+		</tr>
+		<tr>
+			<th>Срок хранения до</th>
+			<td>
+				if data.Order.StorageUntil != nil {
+					{ data.Order.StorageUntil.Format("02.01.2006") }
+				}
+			</td>
+		</tr>
+		<tr>
+			<th>Стоимость</th>
+			<td>{ data.Order.PriceDisplay() }</td>
+		</tr>
+	</table>
+
+	<div class="consent-line">
+		&#9744; Даю согласие на обработку персональных данных в соответствии с Федеральным законом от 27.07.2006 №152-ФЗ «О персональных данных»
+	</div>
+
+	<div class="signature-block">
+		<div class="signature-line">
+			<span>Подпись клиента:</span>
+			<span></span>
+		</div>
+		<div class="signature-line">
+			<span>Принял:</span>
+			<span></span>
+		</div>
+	</div>
+}

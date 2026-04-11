@@ -1,0 +1,45 @@
+package templates
+
+templ Login(errorMsg string, csrfToken string) {
+	<!DOCTYPE html>
+	<html lang="ru">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+		<title>Вход - Хранение шин</title>
+		<link rel="stylesheet" href="/static/output.css"/>
+	</head>
+	<body class="bg-gray-50 min-h-screen flex items-center justify-center">
+		<div class="w-full max-w-md px-4">
+			<div class="bg-white rounded-lg shadow-md p-8">
+				<h1 class="text-2xl font-bold text-center text-gray-900 mb-1">Хранение шин</h1>
+				<p class="text-center text-gray-500 mb-6">Вход в систему</p>
+				if errorMsg != "" {
+					<div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm mb-4">
+						{ errorMsg }
+					</div>
+				}
+				<form method="POST" action="/login">
+					<input type="hidden" name="_csrf" value={ csrfToken }/>
+					<div class="mb-4">
+						<label for="username" class="block text-sm font-medium text-gray-700 mb-1">Логин</label>
+						<input type="text" id="username" name="username" required
+							class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+							autocomplete="username"/>
+					</div>
+					<div class="mb-6">
+						<label for="password" class="block text-sm font-medium text-gray-700 mb-1">Пароль</label>
+						<input type="password" id="password" name="password" required
+							class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+							autocomplete="current-password"/>
+					</div>
+					<button type="submit"
+						class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium">
+						Войти
+					</button>
+				</form>
+			</div>
+		</div>
+	</body>
+	</html>
+}
