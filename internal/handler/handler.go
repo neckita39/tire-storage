@@ -3,13 +3,12 @@ package handler
 import (
 	"tire-storage/internal/config"
 	"tire-storage/internal/middleware"
+	"tire-storage/internal/model"
 	"tire-storage/internal/storage"
 
 	"github.com/gorilla/sessions"
 	"github.com/labstack/echo/v4"
 )
-
-const flashSessionName = "tire_flash"
 
 // Handler holds dependencies for all HTTP handlers.
 type Handler struct {
@@ -23,37 +22,31 @@ type Handler struct {
 	Config        *config.Config
 }
 
-// setFlash stores a flash message in the session.
-func (h *Handler) setFlash(c echo.Context, message string) {
-	sess, err := h.SessionStore.Get(c.Request(), flashSessionName)
-	if err != nil {
-		sess, _ = h.SessionStore.New(c.Request(), flashSessionName)
+// logAudit creates an audit entry using the currently authenticated user from context.
+func (h *Handler) logAudit(c echo.Context, action, entityType string, entityID *int, details string) {
+	userID, _, _ := middleware.GetUserFromContext(c)
+	entry := &model.AuditEntry{
+		Action:     action,
+		EntityType: entityType,
+		EntityID:   entityID,
+		Details:    details,
+		IPAddress:  c.RealIP(),
 	}
-	sess.AddFlash(message)
-	sess.Save(c.Request(), c.Response())
+	if userID > 0 {
+		entry.UserID = &userID
+	}
+	h.AuditStore.Log(entry)
 }
 
-// getFlash retrieves and clears flash messages from the session.
-func (h *Handler) getFlash(c echo.Context) string {
-	sess, err := h.SessionStore.Get(c.Request(), flashSessionName)
-	if err != nil {
-		return ""
+// logAuditForUser creates an audit entry for a specific user (useful during login).
+func (h *Handler) logAuditForUser(user *model.User, c echo.Context, action, entityType string, entityID *int, details string) {
+	entry := &model.AuditEntry{
+		UserID:     &user.ID,
+		Action:     action,
+		EntityType: entityType,
+		EntityID:   entityID,
+		Details:    details,
+		IPAddress:  c.RealIP(),
 	}
-	flashes := sess.Flashes()
-	if len(flashes) == 0 {
-		return ""
-	}
-	sess.Save(c.Request(), c.Response())
-	if msg, ok := flashes[0].(string); ok {
-		return msg
-	}
-	return ""
-}
-
-// csrfToken gets the CSRF token from the echo context.
-func csrfToken(c echo.Context) string {
-	if token, ok := c.Get("csrf_token").(string); ok {
-		return token
-	}
-	return ""
+	h.AuditStore.Log(entry)
 }

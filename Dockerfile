@@ -1,50 +1,39 @@
-# Stage 1: Build
-FROM golang:1.24-alpine AS build
+# Stage 1: Frontend build
+FROM node:22-alpine AS frontend
+WORKDIR /app/frontend
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
 
-RUN apk add --no-cache git gcc musl-dev curl
-
-# Install templ CLI
+# Stage 2: Go build
+FROM golang:1.24-alpine AS backend
+RUN apk add --no-cache git gcc musl-dev
+# Install templ CLI (needed for print template)
 RUN go install github.com/a-h/templ/cmd/templ@latest
-
-# Install tailwindcss standalone CLI
-RUN curl -sLO https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-linux-x64 \
-    && chmod +x tailwindcss-linux-x64 \
-    && mv tailwindcss-linux-x64 /usr/local/bin/tailwindcss
-
 WORKDIR /app
-
-# Copy go.mod and go.sum first for better layer caching
 COPY go.mod go.sum ./
 RUN go mod download
-
-# Copy source code
 COPY . .
-
-# Generate templ files
+# Copy frontend build output (so it's available if needed at compile time)
+COPY --from=frontend /app/frontend/dist ./frontend/dist
+# Generate templ files (print template)
 RUN templ generate
-
-# Build Tailwind CSS
-RUN mkdir -p static && \
-    tailwindcss -i static/input.css -o static/output.css --minify 2>/dev/null || true
-
 # Build Go binary (CGO_ENABLED=1 for mattn/go-sqlite3)
 RUN CGO_ENABLED=1 GOOS=linux go build -tags fts5 -ldflags="-s -w" -o /app/server ./cmd/server
 
-# Stage 2: Runtime
+# Stage 3: Runtime
 FROM alpine:3.21
-
 # libc6-compat needed for CGO-built binary; ca-certificates for HTTPS; tzdata for timezones
 RUN apk add --no-cache ca-certificates tzdata libc6-compat
-
 WORKDIR /app
-
 # Copy binary from build stage
-COPY --from=build /app/server .
-
-# Copy static assets and migrations
-COPY --from=build /app/static ./static
-COPY --from=build /app/migrations ./migrations
-
+COPY --from=backend /app/server .
+# Copy migrations
+COPY --from=backend /app/migrations ./migrations
+# Copy static assets (favicon etc.)
+COPY --from=backend /app/static ./static
+# Copy React SPA
+COPY --from=frontend /app/frontend/dist ./frontend/dist
 EXPOSE 8080
-
 ENTRYPOINT ["/app/server"]

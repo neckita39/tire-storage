@@ -78,62 +78,30 @@ func main() {
 	e.Use(middleware.SecurityHeaders())
 	e.Use(middleware.RateLimiter(100, 1*time.Minute))
 
-	// Static files
+	// Serve React SPA (must be registered before routes so the middleware
+	// intercepts non-API requests; it explicitly passes through /api/*, /orders/*, /static/*, /health)
+	frontendDir := os.Getenv("FRONTEND_DIR")
+	if frontendDir == "" {
+		frontendDir = "frontend/dist"
+	}
+	if _, err := os.Stat(frontendDir); err == nil {
+		e.Use(handler.SPAMiddleware(frontendDir))
+	}
+
+	// Static files (favicon for print page etc.)
 	e.Static("/static", "static")
 
-	// Public routes (no auth required)
-	public := e.Group("")
-	public.Use(middleware.CSRFMiddleware(sessionStore))
-	public.GET("/login", h.LoginPage)
-	public.POST("/login", h.LoginSubmit)
-	public.GET("/privacy-policy", h.PrivacyPolicy)
-
+	// Health check
 	e.GET("/health", func(c echo.Context) error {
 		return c.JSON(200, map[string]string{"status": "ok"})
 	})
 
-	// Authenticated routes
-	auth := e.Group("")
-	auth.Use(middleware.RequireAuth(sessionStore))
-	auth.Use(middleware.CSRFMiddleware(sessionStore))
-	auth.Use(middleware.AuditMiddleware(auditStore))
-
-	auth.POST("/logout", h.Logout)
-	auth.GET("/orders", h.OrdersList)
-	auth.GET("/orders/new", h.OrderNew)
-	auth.POST("/orders", h.OrderCreate)
-	auth.GET("/orders/:id/edit", h.OrderEdit)
-	auth.POST("/orders/:id", h.OrderUpdate)
-	auth.POST("/orders/:id/status", h.OrderUpdateStatus)
-	auth.POST("/orders/:id/delete", h.OrderDelete)
-	auth.GET("/orders/:id/print", h.OrderPrint)
-
-	// Super admin routes
-	admin := e.Group("")
-	admin.Use(middleware.RequireAuth(sessionStore))
-	admin.Use(middleware.CSRFMiddleware(sessionStore))
-	admin.Use(middleware.RequireSuperAdmin())
-	admin.Use(middleware.AuditMiddleware(auditStore))
-
-	admin.GET("/users", h.UsersList)
-	admin.GET("/users/new", h.UserNew)
-	admin.POST("/users", h.UserCreate)
-	admin.GET("/users/:id/edit", h.UserEdit)
-	admin.POST("/users/:id", h.UserUpdate)
-	admin.POST("/users/:id/deactivate", h.UserDeactivate)
-	admin.POST("/users/:id/activate", h.UserActivate)
-	admin.GET("/settings", h.SettingsPage)
-	admin.POST("/settings", h.SettingsSave)
-	admin.GET("/audit-log", h.AuditLog)
-
-	// Redirect root to orders
-	e.GET("/", func(c echo.Context) error {
-		return c.Redirect(302, "/orders")
-	})
+	// Server-rendered print page (still uses templ)
+	printAuth := e.Group("")
+	printAuth.Use(middleware.RequireAuth(sessionStore))
+	printAuth.GET("/orders/:id/print", h.OrderPrint)
 
 	// --- JSON API routes (for React SPA frontend) ---
-	// No CSRF middleware: session cookie with SameSite=Strict provides CSRF protection
-	// for same-origin JSON requests.
 	requireAuth := middleware.RequireAuthJSON(sessionStore)
 	requireSuperAdmin := middleware.RequireSuperAdminJSON()
 
