@@ -6,7 +6,6 @@ services:
     env_file:
       - .env
     environment:
-      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
       - DATABASE_PATH=/data/tire-storage.db
       - SESSION_SECRET=${SESSION_SECRET}
       - PORT=8080

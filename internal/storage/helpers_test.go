@@ -1,7 +1,6 @@
 package storage
 
 import (
-	"crypto/rand"
 	"database/sql"
 	"os"
 	"path/filepath"
@@ -54,15 +53,6 @@ func findMigrationsDir(t *testing.T) string {
 
 	t.Fatal("migrations directory not found")
 	return ""
-}
-
-// testEncryptionKey returns a fixed 32-byte key for tests.
-func testEncryptionKey() []byte {
-	key := make([]byte, 32)
-	if _, err := rand.Read(key); err != nil {
-		panic("generate test key: " + err.Error())
-	}
-	return key
 }
 
 // createTestUser inserts a test user and returns its ID.

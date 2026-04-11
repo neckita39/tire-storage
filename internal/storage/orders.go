@@ -6,7 +6,6 @@ import (
 	"strings"
 	"time"
 
-	"tire-storage/internal/crypto"
 	"tire-storage/internal/model"
 )
 
@@ -25,39 +24,20 @@ type OrderFilter struct {
 
 // OrderStore provides CRUD operations for tire storage orders.
 type OrderStore struct {
-	db            *sql.DB
-	encryptionKey []byte
-	search        *SearchStore
+	db     *sql.DB
+	search *SearchStore
 }
 
-// NewOrderStore creates a new OrderStore with the given database connection and encryption key.
-func NewOrderStore(db *sql.DB, key []byte, search *SearchStore) *OrderStore {
+// NewOrderStore creates a new OrderStore with the given database connection.
+func NewOrderStore(db *sql.DB, search *SearchStore) *OrderStore {
 	return &OrderStore{
-		db:            db,
-		encryptionKey: key,
-		search:        search,
+		db:     db,
+		search: search,
 	}
 }
 
-// Create inserts a new order into the database, encrypting personal data fields.
+// Create inserts a new order into the database.
 func (s *OrderStore) Create(order *model.Order) error {
-	encName, err := crypto.Encrypt(order.ClientName, s.encryptionKey)
-	if err != nil {
-		return fmt.Errorf("encrypt client_name: %w", err)
-	}
-	encPhone, err := crypto.Encrypt(order.ClientPhone, s.encryptionKey)
-	if err != nil {
-		return fmt.Errorf("encrypt client_phone: %w", err)
-	}
-	encAddress, err := crypto.Encrypt(order.ClientAddress, s.encryptionKey)
-	if err != nil {
-		return fmt.Errorf("encrypt client_address: %w", err)
-	}
-	encPlate, err := crypto.Encrypt(order.CarPlate, s.encryptionKey)
-	if err != nil {
-		return fmt.Errorf("encrypt car_plate: %w", err)
-	}
-
 	result, err := s.db.Exec(`
 		INSERT INTO orders (
 			client_name, client_phone, client_address, car_plate,
@@ -65,7 +45,7 @@ func (s *OrderStore) Create(order *model.Order) error {
 			received_date, storage_until, price, status, returned_date,
 			consent_given, notes, created_by
 		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		encName, encPhone, encAddress, encPlate,
+		order.ClientName, order.ClientPhone, order.ClientAddress, order.CarPlate,
 		order.TireName, order.TireCondition, order.Quantity, order.WithRims, order.Seasonality,
 		order.ReceivedDate, order.StorageUntil, order.Price, order.Status, order.ReturnedDate,
 		order.ConsentGiven, order.Notes, order.CreatedBy,
@@ -90,33 +70,16 @@ func (s *OrderStore) Create(order *model.Order) error {
 	return nil
 }
 
-// Update updates an existing order, re-encrypting personal data fields.
+// Update updates an existing order.
 func (s *OrderStore) Update(order *model.Order) error {
-	encName, err := crypto.Encrypt(order.ClientName, s.encryptionKey)
-	if err != nil {
-		return fmt.Errorf("encrypt client_name: %w", err)
-	}
-	encPhone, err := crypto.Encrypt(order.ClientPhone, s.encryptionKey)
-	if err != nil {
-		return fmt.Errorf("encrypt client_phone: %w", err)
-	}
-	encAddress, err := crypto.Encrypt(order.ClientAddress, s.encryptionKey)
-	if err != nil {
-		return fmt.Errorf("encrypt client_address: %w", err)
-	}
-	encPlate, err := crypto.Encrypt(order.CarPlate, s.encryptionKey)
-	if err != nil {
-		return fmt.Errorf("encrypt car_plate: %w", err)
-	}
-
-	_, err = s.db.Exec(`
+	_, err := s.db.Exec(`
 		UPDATE orders SET
 			client_name = ?, client_phone = ?, client_address = ?, car_plate = ?,
 			tire_name = ?, tire_condition = ?, quantity = ?, with_rims = ?, seasonality = ?,
 			received_date = ?, storage_until = ?, price = ?, status = ?, returned_date = ?,
 			consent_given = ?, notes = ?
 		WHERE id = ?`,
-		encName, encPhone, encAddress, encPlate,
+		order.ClientName, order.ClientPhone, order.ClientAddress, order.CarPlate,
 		order.TireName, order.TireCondition, order.Quantity, order.WithRims, order.Seasonality,
 		order.ReceivedDate, order.StorageUntil, order.Price, order.Status, order.ReturnedDate,
 		order.ConsentGiven, order.Notes,
@@ -136,10 +99,9 @@ func (s *OrderStore) Update(order *model.Order) error {
 	return nil
 }
 
-// GetByID fetches a single order by ID, decrypting personal data fields.
+// GetByID fetches a single order by ID.
 func (s *OrderStore) GetByID(id int) (*model.Order, error) {
 	var o model.Order
-	var encName, encPhone, encAddress, encPlate []byte
 
 	err := s.db.QueryRow(`
 		SELECT id, client_name, client_phone, client_address, car_plate,
@@ -148,7 +110,7 @@ func (s *OrderStore) GetByID(id int) (*model.Order, error) {
 			consent_given, notes, created_by, created_at, updated_at
 		FROM orders WHERE id = ?`, id,
 	).Scan(
-		&o.ID, &encName, &encPhone, &encAddress, &encPlate,
+		&o.ID, &o.ClientName, &o.ClientPhone, &o.ClientAddress, &o.CarPlate,
 		&o.TireName, &o.TireCondition, &o.Quantity, &o.WithRims, &o.Seasonality,
 		&o.ReceivedDate, &o.StorageUntil, &o.Price, &o.Status, &o.ReturnedDate,
 		&o.ConsentGiven, &o.Notes, &o.CreatedBy, &o.CreatedAt, &o.UpdatedAt,
@@ -158,24 +120,6 @@ func (s *OrderStore) GetByID(id int) (*model.Order, error) {
 			return nil, fmt.Errorf("order not found: %d", id)
 		}
 		return nil, fmt.Errorf("get order: %w", err)
-	}
-
-	// Decrypt PD fields
-	o.ClientName, err = crypto.Decrypt(encName, s.encryptionKey)
-	if err != nil {
-		return nil, fmt.Errorf("decrypt client_name: %w", err)
-	}
-	o.ClientPhone, err = crypto.Decrypt(encPhone, s.encryptionKey)
-	if err != nil {
-		return nil, fmt.Errorf("decrypt client_phone: %w", err)
-	}
-	o.ClientAddress, err = crypto.Decrypt(encAddress, s.encryptionKey)
-	if err != nil {
-		return nil, fmt.Errorf("decrypt client_address: %w", err)
-	}
-	o.CarPlate, err = crypto.Decrypt(encPlate, s.encryptionKey)
-	if err != nil {
-		return nil, fmt.Errorf("decrypt car_plate: %w", err)
 	}
 
 	return &o, nil
@@ -272,33 +216,14 @@ func (s *OrderStore) List(filter OrderFilter) ([]model.Order, int, error) {
 	var orders []model.Order
 	for rows.Next() {
 		var o model.Order
-		var encName, encPhone, encAddress, encPlate []byte
 
 		if err := rows.Scan(
-			&o.ID, &encName, &encPhone, &encAddress, &encPlate,
+			&o.ID, &o.ClientName, &o.ClientPhone, &o.ClientAddress, &o.CarPlate,
 			&o.TireName, &o.TireCondition, &o.Quantity, &o.WithRims, &o.Seasonality,
 			&o.ReceivedDate, &o.StorageUntil, &o.Price, &o.Status, &o.ReturnedDate,
 			&o.ConsentGiven, &o.Notes, &o.CreatedBy, &o.CreatedAt, &o.UpdatedAt,
 		); err != nil {
 			return nil, 0, fmt.Errorf("scan order: %w", err)
-		}
-
-		// Decrypt PD fields
-		o.ClientName, err = crypto.Decrypt(encName, s.encryptionKey)
-		if err != nil {
-			return nil, 0, fmt.Errorf("decrypt client_name: %w", err)
-		}
-		o.ClientPhone, err = crypto.Decrypt(encPhone, s.encryptionKey)
-		if err != nil {
-			return nil, 0, fmt.Errorf("decrypt client_phone: %w", err)
-		}
-		o.ClientAddress, err = crypto.Decrypt(encAddress, s.encryptionKey)
-		if err != nil {
-			return nil, 0, fmt.Errorf("decrypt client_address: %w", err)
-		}
-		o.CarPlate, err = crypto.Decrypt(encPlate, s.encryptionKey)
-		if err != nil {
-			return nil, 0, fmt.Errorf("decrypt car_plate: %w", err)
 		}
 
 		orders = append(orders, o)

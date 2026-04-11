@@ -9,11 +9,10 @@ import (
 
 func TestOrderStore_CreateAndGetByID(t *testing.T) {
 	db := testDB(t)
-	key := testEncryptionKey()
 	userID := createTestUser(t, db)
 
 	search := NewSearchStore(db)
-	store := NewOrderStore(db, key, search)
+	store := NewOrderStore(db, search)
 
 	now := time.Now().Truncate(time.Second)
 	price := 150000 // 1500.00 rubles
@@ -44,16 +43,16 @@ func TestOrderStore_CreateAndGetByID(t *testing.T) {
 		t.Fatal("expected order ID to be set after Create")
 	}
 
-	// Verify encrypted data in DB (raw bytes, not plaintext)
-	var rawName []byte
+	// Verify plaintext data in DB
+	var rawName string
 	if err := db.QueryRow("SELECT client_name FROM orders WHERE id = ?", order.ID).Scan(&rawName); err != nil {
 		t.Fatalf("query raw: %v", err)
 	}
-	if string(rawName) == "Иванов Иван" {
-		t.Error("client_name should be encrypted in DB, but found plaintext")
+	if rawName != "Иванов Иван" {
+		t.Errorf("client_name in DB = %q, want %q", rawName, "Иванов Иван")
 	}
 
-	// GetByID — should return decrypted data
+	// GetByID
 	got, err := store.GetByID(order.ID)
 	if err != nil {
 		t.Fatalf("GetByID: %v", err)
@@ -96,11 +95,10 @@ func TestOrderStore_CreateAndGetByID(t *testing.T) {
 
 func TestOrderStore_ListWithPagination(t *testing.T) {
 	db := testDB(t)
-	key := testEncryptionKey()
 	userID := createTestUser(t, db)
 
 	search := NewSearchStore(db)
-	store := NewOrderStore(db, key, search)
+	store := NewOrderStore(db, search)
 
 	now := time.Now().Truncate(time.Second)
 
@@ -149,11 +147,10 @@ func TestOrderStore_ListWithPagination(t *testing.T) {
 
 func TestOrderStore_ListWithStatusFilter(t *testing.T) {
 	db := testDB(t)
-	key := testEncryptionKey()
 	userID := createTestUser(t, db)
 
 	search := NewSearchStore(db)
-	store := NewOrderStore(db, key, search)
+	store := NewOrderStore(db, search)
 
 	now := time.Now().Truncate(time.Second)
 
@@ -220,11 +217,10 @@ func TestOrderStore_ListWithStatusFilter(t *testing.T) {
 
 func TestOrderStore_UpdateStatus(t *testing.T) {
 	db := testDB(t)
-	key := testEncryptionKey()
 	userID := createTestUser(t, db)
 
 	search := NewSearchStore(db)
-	store := NewOrderStore(db, key, search)
+	store := NewOrderStore(db, search)
 
 	now := time.Now().Truncate(time.Second)
 	order := &model.Order{
@@ -260,11 +256,10 @@ func TestOrderStore_UpdateStatus(t *testing.T) {
 
 func TestOrderStore_SearchViaFTS(t *testing.T) {
 	db := testDB(t)
-	key := testEncryptionKey()
 	userID := createTestUser(t, db)
 
 	search := NewSearchStore(db)
-	store := NewOrderStore(db, key, search)
+	store := NewOrderStore(db, search)
 
 	now := time.Now().Truncate(time.Second)
 
@@ -329,11 +324,10 @@ func TestOrderStore_SearchViaFTS(t *testing.T) {
 
 func TestOrderStore_SubstringSearch(t *testing.T) {
 	db := testDB(t)
-	key := testEncryptionKey()
 	userID := createTestUser(t, db)
 
 	search := NewSearchStore(db)
-	store := NewOrderStore(db, key, search)
+	store := NewOrderStore(db, search)
 
 	now := time.Now().Truncate(time.Second)
 
@@ -376,11 +370,10 @@ func TestOrderStore_SubstringSearch(t *testing.T) {
 
 func TestOrderStore_FieldFilters(t *testing.T) {
 	db := testDB(t)
-	key := testEncryptionKey()
 	userID := createTestUser(t, db)
 
 	search := NewSearchStore(db)
-	store := NewOrderStore(db, key, search)
+	store := NewOrderStore(db, search)
 
 	now := time.Now().Truncate(time.Second)
 
@@ -452,11 +445,10 @@ func TestOrderStore_FieldFilters(t *testing.T) {
 
 func TestOrderStore_CountByStatus(t *testing.T) {
 	db := testDB(t)
-	key := testEncryptionKey()
 	userID := createTestUser(t, db)
 
 	search := NewSearchStore(db)
-	store := NewOrderStore(db, key, search)
+	store := NewOrderStore(db, search)
 
 	now := time.Now().Truncate(time.Second)
 

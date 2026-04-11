@@ -45,7 +45,7 @@ func main() {
 
 	// Create stores
 	searchStore := storage.NewSearchStore(db)
-	orderStore := storage.NewOrderStore(db, cfg.EncryptionKey, searchStore)
+	orderStore := storage.NewOrderStore(db, searchStore)
 	userStore := storage.NewUserStore(db)
 	auditStore := storage.NewAuditStore(db)
 	settingsStore := storage.NewSettingsStore(db)
