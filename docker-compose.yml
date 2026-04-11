@@ -1,0 +1,46 @@
+services:
+  app:
+    build: .
+    container_name: tire-storage-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - DATABASE_PATH=/data/tire-storage.db
+      - SESSION_SECRET=${SESSION_SECRET}
+      - PORT=8080
+    volumes:
+      - db-data:/data
+    expose:
+      - "8080"
+    networks:
+      - internal
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: tire-storage-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      - DOMAIN=${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - internal
+    depends_on:
+      - app
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:
+
+networks:
+  internal:
+    driver: bridge
