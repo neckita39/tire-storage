@@ -2,7 +2,10 @@ module tire-storage
 
 go 1.24.0
 
-require github.com/labstack/echo/v4 v4.15.1
+require (
+	github.com/labstack/echo/v4 v4.15.1
+	github.com/mattn/go-sqlite3 v1.14.42
+)
 
 require (
 	github.com/labstack/gommon v0.4.2 // indirect
