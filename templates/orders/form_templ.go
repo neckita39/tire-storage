@@ -736,20 +736,20 @@ func formContent(data OrderFormData) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if data.IsEdit && data.Order != nil && data.Order.Status == "stored" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<div class=\"mb-6\"><button type=\"button\" hx-post=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<div class=\"mb-6\"><button type=\"button\" @click=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var41 string
-			templ_7745c5c3_Var41, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("/orders/%d/status", data.Order.ID))
+			templ_7745c5c3_Var41, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("confirmText = 'Отметить заказ №%d как выданный? Это действие нельзя отменить.'; confirmAction = () => htmx.ajax('POST', '/orders/%d/status', {target: '#slide-panel-content', swap: 'innerHTML', headers: {'X-CSRF-Token': document.querySelector('meta[name=csrf-token]').content}}); confirmOpen = true", data.Order.ID, data.Order.ID))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/form.templ`, Line: 206, Col: 62}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/form.templ`, Line: 206, Col: 407}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var41))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "\" hx-target=\"#slide-panel-content\" hx-confirm=\"Отметить заказ как выданный? Это действие нельзя отменить.\" class=\"px-4 py-2 bg-amber-500 text-white text-sm font-medium rounded-md hover:bg-amber-600 transition-colors\">Отметить как выдано</button></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "\" class=\"px-4 py-2 bg-amber-500 text-white text-sm font-medium rounded-md hover:bg-amber-600 transition-colors\">Отметить как выдано</button></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -757,6 +757,25 @@ func formContent(data OrderFormData) templ.Component {
 		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<div class=\"flex flex-col sm:flex-row gap-3\"><button type=\"submit\" name=\"action\" value=\"save\" class=\"px-6 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 transition-colors\">Сохранить</button> <button type=\"submit\" name=\"action\" value=\"save_and_print\" class=\"px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 transition-colors\">Сохранить и печатать</button> <a href=\"/orders\" @click.prevent=\"if(document.getElementById('slide-panel')) { $dispatch('panel-close') } else { window.location='/orders' }\" class=\"px-6 py-2 bg-stone-200 text-stone-700 text-sm font-medium rounded-md hover:bg-stone-300 text-center transition-colors cursor-pointer\">Отмена</a></div></form>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
+		}
+		if data.IsEdit && data.Order != nil {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<div class=\"border-t border-stone-200 mt-6 pt-6\"><button type=\"button\" @click=\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var42 string
+			templ_7745c5c3_Var42, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("confirmText = 'Удалить запись №%d? Это действие нельзя отменить.'; confirmAction = () => htmx.ajax('POST', '/orders/%d/delete', {target: '#slide-panel-content', swap: 'innerHTML', headers: {'X-CSRF-Token': document.querySelector('meta[name=csrf-token]').content}}); confirmOpen = true", data.Order.ID, data.Order.ID))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/form.templ`, Line: 230, Col: 382}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var42))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 74, "\" class=\"text-sm text-red-500 hover:text-red-700 font-medium\">Удалить запись</button></div>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 		}
 		return nil
 	})

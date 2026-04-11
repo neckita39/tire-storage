@@ -99,7 +99,7 @@ templ Layout(title string, username string, role string, csrfToken string, flash
 			</div>
 		</aside>
 		<!-- Main content -->
-		<main class="lg:ml-60 min-h-screen" hx-boost="true">
+		<main class="lg:ml-60 min-h-screen">
 			<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
 				if flash != "" {
 					<div id="flash-data" class="hidden" data-message={ flash }></div>

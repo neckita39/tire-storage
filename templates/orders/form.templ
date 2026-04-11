@@ -203,9 +203,7 @@ templ formContent(data OrderFormData) {
 		if data.IsEdit && data.Order != nil && data.Order.Status == "stored" {
 			<div class="mb-6">
 				<button type="button"
-					hx-post={ fmt.Sprintf("/orders/%d/status", data.Order.ID) }
-					hx-target="#slide-panel-content"
-					hx-confirm="Отметить заказ как выданный? Это действие нельзя отменить."
+					@click={ fmt.Sprintf("confirmText = 'Отметить заказ №%d как выданный? Это действие нельзя отменить.'; confirmAction = () => htmx.ajax('POST', '/orders/%d/status', {target: '#slide-panel-content', swap: 'innerHTML', headers: {'X-CSRF-Token': document.querySelector('meta[name=csrf-token]').content}}); confirmOpen = true", data.Order.ID, data.Order.ID) }
 					class="px-4 py-2 bg-amber-500 text-white text-sm font-medium rounded-md hover:bg-amber-600 transition-colors">
 					Отметить как выдано
 				</button>
@@ -226,6 +224,15 @@ templ formContent(data OrderFormData) {
 			</a>
 		</div>
 	</form>
+	if data.IsEdit && data.Order != nil {
+		<div class="border-t border-stone-200 mt-6 pt-6">
+			<button type="button"
+				@click={ fmt.Sprintf("confirmText = 'Удалить запись №%d? Это действие нельзя отменить.'; confirmAction = () => htmx.ajax('POST', '/orders/%d/delete', {target: '#slide-panel-content', swap: 'innerHTML', headers: {'X-CSRF-Token': document.querySelector('meta[name=csrf-token]').content}}); confirmOpen = true", data.Order.ID, data.Order.ID) }
+				class="text-sm text-red-500 hover:text-red-700 font-medium">
+				Удалить запись
+			</button>
+		</div>
+	}
 }
 
 func formTitle(data OrderFormData) string {

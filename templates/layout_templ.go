@@ -124,7 +124,7 @@ func Layout(title string, username string, role string, csrfToken string, flash 
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\"> <button type=\"submit\" class=\"text-sm text-stone-500 hover:text-amber-700 font-medium\">Выход</button></form></div></aside><!-- Main content --><main class=\"lg:ml-60 min-h-screen\" hx-boost=\"true\"><div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\"> <button type=\"submit\" class=\"text-sm text-stone-500 hover:text-amber-700 font-medium\">Выход</button></form></div></aside><!-- Main content --><main class=\"lg:ml-60 min-h-screen\"><div class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

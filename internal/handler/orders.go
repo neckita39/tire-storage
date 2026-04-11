@@ -327,10 +327,11 @@ func (h *Handler) OrderDelete(c echo.Context) error {
 
 	if isHTMX(c) {
 		hxTrigger(c, map[string]interface{}{
-			"showToast": map[string]string{"message": fmt.Sprintf("Запись №%d удалена", id)},
+			"closePanel":   true,
+			"refreshTable": true,
+			"showToast":    map[string]string{"message": fmt.Sprintf("Запись №%d удалена", id)},
 		})
-		// Return 200 with empty body — row will be removed by hx-swap="delete"
-		return c.String(http.StatusOK, "")
+		return c.NoContent(http.StatusOK)
 	}
 
 	h.setFlash(c, fmt.Sprintf("Запись №%d удалена", id))

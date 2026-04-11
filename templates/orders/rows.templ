@@ -77,26 +77,13 @@ templ Rows(orders []model.Order, total int, page int, pageSize int, search strin
 			}
 		</div>
 	</div>
-	<script>
-		if (!window._dblclickDelegated) {
-			window._dblclickDelegated = true;
-			document.addEventListener('dblclick', function(e) {
-				var row = e.target.closest('.dblclick-row');
-				if (row && !e.target.closest('button, a, form')) {
-					htmx.ajax('GET', row.getAttribute('data-edit-url'), {target: '#slide-panel-content', swap: 'innerHTML'});
-					window.dispatchEvent(new CustomEvent('panel-open'));
-				}
-			});
-		}
-	</script>
 }
 
 // OrderRow renders a single table row for an order.
 // Used both in the list and for inline row replacement after status updates.
 templ OrderRow(order model.Order, csrfToken string) {
-	<tr class="hover:bg-stone-50 dblclick-row" style="cursor: pointer;"
-		data-edit-url={ fmt.Sprintf("/orders/%d/edit", order.ID) }
-		title="Двойной клик для редактирования">
+	<tr class="hover:bg-stone-50 cursor-pointer"
+		@click={ fmt.Sprintf("if (!$event.target.closest('a, button, form')) { htmx.ajax('GET', '/orders/%d/edit', {target: '#slide-panel-content', swap: 'innerHTML'}); $dispatch('panel-open'); }", order.ID) }>
 		<td class="px-4 py-3 text-sm text-stone-900">{ formatOrderID(order.ID) }</td>
 		<td class="px-4 py-3 text-sm">
 			<div class="text-stone-900">{ order.ClientName }</div>
@@ -121,33 +108,15 @@ templ OrderRow(order model.Order, csrfToken string) {
 		<td class="px-4 py-3 text-sm text-stone-900">{ formatDate(order.ReceivedDate) }</td>
 		<td class="px-4 py-3 text-sm">
 			if order.Status == "stored" {
-				<div class="flex items-center gap-2">
-					<span class="inline-block min-w-[85px] text-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">На хранении</span>
-					<button type="button"
-						hx-post={ fmt.Sprintf("/orders/%d/status", order.ID) }
-						hx-target="closest tr"
-						hx-swap="outerHTML"
-						hx-confirm="Отметить заказ как выданный?"
-						class="text-xs text-amber-600 hover:text-amber-800 font-medium whitespace-nowrap">Выдать</button>
-				</div>
+				<span class="inline-block min-w-[85px] text-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">На хранении</span>
 			} else {
 				<span class="inline-block min-w-[85px] text-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Выдано</span>
 			}
 		</td>
-		<td class="px-4 py-3 text-sm whitespace-nowrap text-right space-x-3">
-			<button type="button"
-				hx-get={ fmt.Sprintf("/orders/%d/edit", order.ID) }
-				hx-target="#slide-panel-content"
-				hx-swap="innerHTML"
-				@click="$dispatch('panel-open')"
-				class="text-amber-600 hover:text-amber-800 font-medium">Изменить</button>
-			<a href={ templ.SafeURL(fmt.Sprintf("/orders/%d/print", order.ID)) } class="text-stone-500 hover:text-stone-700 font-medium">Печать</a>
-			<button type="button"
-				hx-post={ fmt.Sprintf("/orders/%d/delete", order.ID) }
-				hx-target="closest tr"
-				hx-swap="delete"
-				hx-confirm={ fmt.Sprintf("Удалить запись №%d? Это действие нельзя отменить.", order.ID) }
-				class="text-red-500 hover:text-red-700 font-medium">Удалить</button>
+		<td class="px-4 py-3 text-sm text-right">
+			<a href={ templ.SafeURL(fmt.Sprintf("/orders/%d/print", order.ID)) }
+				@click.stop
+				class="text-stone-500 hover:text-stone-700 font-medium">Печать</a>
 		</td>
 	</tr>
 }
