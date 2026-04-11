@@ -7,6 +7,7 @@ import Badge from '../components/Badge'
 import FormField from '../components/FormField'
 import PhoneInput from '../components/PhoneInput'
 import ConfirmDialog from '../components/ConfirmDialog'
+import MinimizedPanel, { useMinimized } from '../components/MinimizedPanel'
 import { useToast } from '../components/Toast'
 import type { Order } from '../types'
 
@@ -95,9 +96,10 @@ function formDataToPayload(fd: OrderFormData) {
 interface OrderFormProps {
   order: Order | null
   onClose: () => void
+  onMinimize?: () => void
 }
 
-function OrderForm({ order, onClose }: OrderFormProps) {
+function OrderForm({ order, onClose, onMinimize }: OrderFormProps) {
   const isEdit = order !== null
   const [form, setForm] = useState<OrderFormData>(
     isEdit ? orderToFormData(order) : emptyFormData(),
@@ -233,7 +235,8 @@ function OrderForm({ order, onClose }: OrderFormProps) {
       <SlideOver
         open
         onClose={onClose}
-        title={isEdit ? `Запись #${order.id}` : 'Новая запись'}
+        onMinimize={onMinimize}
+        title={isEdit ? `Запись №${order.id}` : 'Новая запись'}
         footer={footer}
       >
         {generalError && (
@@ -485,6 +488,7 @@ export default function OrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [slideOrder, setSlideOrder] = useState<Order | null | 'new'>(null)
   const { toast } = useToast()
+  const minimized = useMinimized()
 
   // Read params
   const search = searchParams.get('search') || ''
@@ -802,8 +806,28 @@ export default function OrdersPage() {
         <OrderForm
           order={slideOrder === 'new' ? null : slideOrder}
           onClose={() => setSlideOrder(null)}
+          onMinimize={
+            slideOrder !== 'new' && slideOrder
+              ? () => {
+                  minimized.minimize(slideOrder.id, slideOrder.client_name.split(' ')[0] || `Запись`)
+                  setSlideOrder(null)
+                }
+              : undefined
+          }
         />
       )}
+
+      {/* Minimized panel */}
+      <MinimizedPanel
+        items={minimized.items}
+        onRestore={(id) => {
+          minimized.remove(id)
+          const order = data?.orders?.find((o) => o.id === id)
+          if (order) setSlideOrder(order)
+        }}
+        onRemove={(id) => minimized.remove(id)}
+        onClearAll={() => minimized.clearAll()}
+      />
     </div>
   )
 }
