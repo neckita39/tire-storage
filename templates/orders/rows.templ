@@ -115,6 +115,7 @@ templ OrderRow(order model.Order, csrfToken string) {
 		</td>
 		<td class="px-4 py-3 text-sm text-right">
 			<a href={ templ.SafeURL(fmt.Sprintf("/orders/%d/print", order.ID)) }
+				target="_blank"
 				@click.stop
 				class="text-stone-500 hover:text-stone-700 font-medium">Печать</a>
 		</td>

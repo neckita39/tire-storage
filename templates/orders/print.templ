@@ -62,7 +62,7 @@ templ Print(data PrintData) {
 	<body>
 		<div class="no-print">
 			<button class="btn-print" onclick="window.print()">Печать</button>
-			<a class="btn-back" href={ templ.SafeURL(fmt.Sprintf("/orders/%d/edit", data.Order.ID)) }>Назад к записи</a>
+			<a class="btn-back" href="/orders">Назад к записям</a>
 			<label>
 				<input type="checkbox" id="single-copy" onchange="document.body.classList.toggle('single-copy', this.checked)"/>
 				Печатать только 1 копию
