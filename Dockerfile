@@ -28,7 +28,7 @@ RUN mkdir -p static && \
     tailwindcss -i static/input.css -o static/output.css --minify 2>/dev/null || true
 
 # Build Go binary (CGO_ENABLED=1 for mattn/go-sqlite3)
-RUN CGO_ENABLED=1 GOOS=linux go build -ldflags="-s -w" -o /app/server ./cmd/server
+RUN CGO_ENABLED=1 GOOS=linux go build -tags fts5 -ldflags="-s -w" -o /app/server ./cmd/server
 
 # Stage 2: Runtime
 FROM alpine:3.21
