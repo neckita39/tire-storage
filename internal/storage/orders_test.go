@@ -326,3 +326,185 @@ func TestOrderStore_SearchViaFTS(t *testing.T) {
 		t.Errorf("ClientName = %q, want %q", orders[0].ClientName, "Сидоров Сидор")
 	}
 }
+
+func TestOrderStore_SubstringSearch(t *testing.T) {
+	db := testDB(t)
+	key := testEncryptionKey()
+	userID := createTestUser(t, db)
+
+	search := NewSearchStore(db)
+	store := NewOrderStore(db, key, search)
+
+	now := time.Now().Truncate(time.Second)
+
+	order := &model.Order{
+		ClientName:   "Иванов Иван Иванович",
+		ClientPhone:  "+79001234567",
+		CarPlate:     "А123БВ777",
+		TireName:     "Michelin X-Ice North",
+		Quantity:     4,
+		ReceivedDate: now,
+		Status:       "stored",
+		CreatedBy:    userID,
+	}
+
+	if err := store.Create(order); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+
+	// Substring "123" should find "А123БВ777"
+	orders, total, err := store.List(OrderFilter{Search: "123"})
+	if err != nil {
+		t.Fatalf("List search 123: %v", err)
+	}
+	if total != 1 {
+		t.Errorf("total = %d, want 1", total)
+	}
+	if len(orders) != 1 {
+		t.Errorf("len = %d, want 1", len(orders))
+	}
+
+	// Substring "Иван" should find the client
+	orders, total, err = store.List(OrderFilter{Search: "Иван"})
+	if err != nil {
+		t.Fatalf("List search Иван: %v", err)
+	}
+	if total != 1 {
+		t.Errorf("total = %d, want 1", total)
+	}
+}
+
+func TestOrderStore_FieldFilters(t *testing.T) {
+	db := testDB(t)
+	key := testEncryptionKey()
+	userID := createTestUser(t, db)
+
+	search := NewSearchStore(db)
+	store := NewOrderStore(db, key, search)
+
+	now := time.Now().Truncate(time.Second)
+
+	order1 := &model.Order{
+		ClientName:   "Иванов Иван",
+		ClientPhone:  "+79001111111",
+		CarPlate:     "А123БВ777",
+		TireName:     "Michelin",
+		Quantity:     4,
+		ReceivedDate: now,
+		Status:       "stored",
+		CreatedBy:    userID,
+	}
+	order2 := &model.Order{
+		ClientName:   "Петров Петр",
+		ClientPhone:  "+79002222222",
+		CarPlate:     "Б456ВГ999",
+		TireName:     "Continental",
+		Quantity:     4,
+		ReceivedDate: now,
+		Status:       "stored",
+		CreatedBy:    userID,
+	}
+
+	if err := store.Create(order1); err != nil {
+		t.Fatalf("Create order1: %v", err)
+	}
+	if err := store.Create(order2); err != nil {
+		t.Fatalf("Create order2: %v", err)
+	}
+
+	// Filter by client name field
+	orders, total, err := store.List(OrderFilter{ClientName: "Иванов"})
+	if err != nil {
+		t.Fatalf("List ClientName filter: %v", err)
+	}
+	if total != 1 {
+		t.Errorf("total = %d, want 1", total)
+	}
+	if len(orders) != 1 || orders[0].ClientName != "Иванов Иван" {
+		t.Errorf("unexpected result for ClientName filter")
+	}
+
+	// Filter by car plate field
+	orders, total, err = store.List(OrderFilter{CarPlate: "456"})
+	if err != nil {
+		t.Fatalf("List CarPlate filter: %v", err)
+	}
+	if total != 1 {
+		t.Errorf("total = %d, want 1", total)
+	}
+	if len(orders) != 1 || orders[0].CarPlate != "Б456ВГ999" {
+		t.Errorf("unexpected result for CarPlate filter")
+	}
+
+	// Filter by order ID
+	id := order1.ID
+	orders, total, err = store.List(OrderFilter{OrderID: &id})
+	if err != nil {
+		t.Fatalf("List OrderID filter: %v", err)
+	}
+	if total != 1 {
+		t.Errorf("total = %d, want 1", total)
+	}
+	if len(orders) != 1 || orders[0].ID != order1.ID {
+		t.Errorf("unexpected result for OrderID filter")
+	}
+}
+
+func TestOrderStore_CountByStatus(t *testing.T) {
+	db := testDB(t)
+	key := testEncryptionKey()
+	userID := createTestUser(t, db)
+
+	search := NewSearchStore(db)
+	store := NewOrderStore(db, key, search)
+
+	now := time.Now().Truncate(time.Second)
+
+	for i := 0; i < 3; i++ {
+		order := &model.Order{
+			ClientName:   "Клиент",
+			ClientPhone:  "+79001111111",
+			CarPlate:     "А111БВ111",
+			TireName:     "Tire",
+			Quantity:     4,
+			ReceivedDate: now,
+			Status:       "stored",
+			CreatedBy:    userID,
+		}
+		if err := store.Create(order); err != nil {
+			t.Fatalf("Create stored %d: %v", i, err)
+		}
+	}
+
+	retDate := now
+	for i := 0; i < 2; i++ {
+		order := &model.Order{
+			ClientName:   "Клиент",
+			ClientPhone:  "+79002222222",
+			CarPlate:     "Б222ВГ222",
+			TireName:     "Tire",
+			Quantity:     4,
+			ReceivedDate: now,
+			Status:       "returned",
+			ReturnedDate: &retDate,
+			CreatedBy:    userID,
+		}
+		if err := store.Create(order); err != nil {
+			t.Fatalf("Create returned %d: %v", i, err)
+		}
+	}
+
+	total, stored, returned, err := store.CountByStatus()
+	if err != nil {
+		t.Fatalf("CountByStatus: %v", err)
+	}
+	if total != 5 {
+		t.Errorf("total = %d, want 5", total)
+	}
+	if stored != 3 {
+		t.Errorf("stored = %d, want 3", stored)
+	}
+	if returned != 2 {
+		t.Errorf("returned = %d, want 2", returned)
+	}
+}

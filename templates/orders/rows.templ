@@ -7,82 +7,122 @@ import (
 	"tire-storage/internal/model"
 )
 
-templ Rows(orders []model.Order, total int, page int, pageSize int, search string, status string, seasonality string) {
-	<div class="overflow-x-auto">
-		<table class="min-w-full divide-y divide-gray-200">
-			<thead class="bg-gray-50">
-				<tr>
-					<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">#</th>
-					<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Имя</th>
-					<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Телефон</th>
-					<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Авто</th>
-					<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Шины</th>
-					<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Кол.</th>
-					<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Диски</th>
-					<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Сезон</th>
-					<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Дата</th>
-					<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Статус</th>
-					<th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Действия</th>
-				</tr>
-			</thead>
-			<tbody class="bg-white divide-y divide-gray-200">
-				if len(orders) == 0 {
+templ Rows(orders []model.Order, total int, page int, pageSize int, search string, status string, seasonality string,
+	clientName string, clientPhone string, carPlate string, orderID string) {
+	<div class="bg-white rounded-lg shadow-sm border border-stone-200 overflow-hidden">
+		<div class="overflow-x-auto">
+			<table class="min-w-full divide-y divide-stone-200">
+				<thead class="bg-stone-50">
 					<tr>
-						<td colspan="11" class="px-4 py-8 text-center text-gray-500 text-sm">Записи не найдены</td>
+						<th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">N</th>
+						<th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Клиент</th>
+						<th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Авто</th>
+						<th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Шины</th>
+						<th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Шт.</th>
+						<th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Дата</th>
+						<th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Статус</th>
+						<th class="px-4 py-3 text-right text-xs font-medium text-stone-500 uppercase">Действия</th>
 					</tr>
-				}
-				for _, order := range orders {
-					<tr class="hover:bg-gray-50">
-						<td class="px-4 py-3 text-sm text-gray-900">{ formatOrderID(order.ID) }</td>
-						<td class="px-4 py-3 text-sm text-gray-900">{ order.ClientName }</td>
-						<td class="px-4 py-3 text-sm text-gray-900">{ order.ClientPhone }</td>
-						<td class="px-4 py-3 text-sm text-gray-900">{ order.CarPlate }</td>
-						<td class="px-4 py-3 text-sm text-gray-900">{ order.TireName }</td>
-						<td class="px-4 py-3 text-sm text-gray-900">{ formatQuantity(order.Quantity) }</td>
-						<td class="px-4 py-3 text-sm text-gray-900">{ order.WithRimsDisplay() }</td>
-						<td class="px-4 py-3 text-sm text-gray-900">{ order.SeasonalityDisplay() }</td>
-						<td class="px-4 py-3 text-sm text-gray-900">{ formatDate(order.ReceivedDate) }</td>
-						<td class="px-4 py-3 text-sm">
-							if order.Status == "stored" {
-								<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">На хранении</span>
-							} else {
-								<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Выдано</span>
-							}
-						</td>
-						<td class="px-4 py-3 text-sm space-x-3">
-							<a href={ templ.SafeURL(fmt.Sprintf("/orders/%d/edit", order.ID)) } class="text-blue-600 hover:text-blue-800 font-medium">Редактировать</a>
-							<a href={ templ.SafeURL(fmt.Sprintf("/orders/%d/print", order.ID)) } class="text-gray-600 hover:text-gray-800 font-medium">Печать</a>
-						</td>
-					</tr>
-				}
-			</tbody>
-		</table>
-	</div>
-	if totalPages(total, pageSize) > 1 {
-		<div class="flex items-center justify-between px-4 py-3 border-t border-gray-200">
-			<div class="text-sm text-gray-500">
-				{ fmt.Sprintf("Показано %d из %d", len(orders), total) }
-			</div>
-			<div class="flex space-x-2">
-				if page > 1 {
-					<a href={ templ.SafeURL(paginationURL(page-1, search, status, seasonality)) }
-						class="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 text-gray-700">Назад</a>
-				}
-				for _, p := range pageRange(page, totalPages(total, pageSize)) {
-					if p == page {
-						<span class="px-3 py-1 text-sm border border-blue-500 bg-blue-50 text-blue-700 rounded-md font-medium">{ fmt.Sprintf("%d", p) }</span>
-					} else {
-						<a href={ templ.SafeURL(paginationURL(p, search, status, seasonality)) }
-							class="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 text-gray-700">{ fmt.Sprintf("%d", p) }</a>
+				</thead>
+				<tbody class="bg-white divide-y divide-stone-200">
+					if len(orders) == 0 {
+						<tr>
+							<td colspan="8" class="px-4 py-8 text-center text-stone-500 text-sm">Записи не найдены</td>
+						</tr>
 					}
-				}
-				if page < totalPages(total, pageSize) {
-					<a href={ templ.SafeURL(paginationURL(page+1, search, status, seasonality)) }
-						class="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 text-gray-700">Вперёд</a>
-				}
-			</div>
+					for _, order := range orders {
+						<tr class="hover:bg-stone-50">
+							<td class="px-4 py-3 text-sm text-stone-900">{ formatOrderID(order.ID) }</td>
+							<td class="px-4 py-3 text-sm">
+								<div class="text-stone-900">{ order.ClientName }</div>
+								<div class="text-xs text-stone-400">{ order.ClientPhone }</div>
+							</td>
+							<td class="px-4 py-3 text-sm text-stone-900 font-mono">{ order.CarPlate }</td>
+							<td class="px-4 py-3 text-sm">
+								<div class="text-stone-900">{ order.TireName }</div>
+								<div class="text-xs text-stone-400">
+									if order.SeasonalityDisplay() != "" {
+										{ order.SeasonalityDisplay() }
+									}
+									if order.WithRims {
+										if order.SeasonalityDisplay() != "" {
+											{ " · " }
+										}
+										с дисками
+									}
+								</div>
+							</td>
+							<td class="px-4 py-3 text-sm text-stone-900">{ formatQuantity(order.Quantity) }</td>
+							<td class="px-4 py-3 text-sm text-stone-900">{ formatDate(order.ReceivedDate) }</td>
+							<td class="px-4 py-3 text-sm">
+								if order.Status == "stored" {
+									<span class="inline-block min-w-[85px] text-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">На хранении</span>
+								} else {
+									<span class="inline-block min-w-[85px] text-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Выдано</span>
+								}
+							</td>
+							<td class="px-4 py-3 text-sm whitespace-nowrap text-right space-x-3">
+								<a href={ templ.SafeURL(fmt.Sprintf("/orders/%d/edit", order.ID)) } class="text-amber-600 hover:text-amber-800 font-medium">Изменить</a>
+								<a href={ templ.SafeURL(fmt.Sprintf("/orders/%d/print", order.ID)) } class="text-stone-500 hover:text-stone-700 font-medium">Печать</a>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
 		</div>
-	}
+		<!-- Pagination -->
+		<div class="flex flex-col sm:flex-row items-center justify-between px-4 py-3 border-t border-stone-200 gap-3">
+			<div class="flex items-center space-x-2 text-sm text-stone-500">
+				<span>На странице:</span>
+				<select name="page_size"
+					class="px-2 py-1 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+					hx-get="/orders"
+					hx-trigger="change"
+					hx-target="#orders-table"
+					hx-include="#filters-form"
+					hx-push-url="false">
+					<option value="20" selected?={ pageSize == 20 }>20</option>
+					<option value="50" selected?={ pageSize == 50 }>50</option>
+					<option value="100" selected?={ pageSize == 100 }>100</option>
+				</select>
+			</div>
+			<div class="text-sm text-stone-500">
+				{ paginationInfo(page, pageSize, total) }
+			</div>
+			if totalPages(total, pageSize) > 1 {
+				<div class="flex space-x-2">
+					if page > 1 {
+						<a href={ templ.SafeURL(paginationURL(page-1, pageSize, search, status, seasonality, clientName, clientPhone, carPlate, orderID)) }
+							class="px-3 py-1 text-sm border border-stone-300 rounded-md hover:bg-stone-50 text-stone-700">Назад</a>
+					}
+					for _, p := range pageRange(page, totalPages(total, pageSize)) {
+						if p == page {
+							<span class="px-3 py-1 text-sm border border-amber-500 bg-amber-50 text-amber-700 rounded-md font-medium">{ fmt.Sprintf("%d", p) }</span>
+						} else {
+							<a href={ templ.SafeURL(paginationURL(p, pageSize, search, status, seasonality, clientName, clientPhone, carPlate, orderID)) }
+								class="px-3 py-1 text-sm border border-stone-300 rounded-md hover:bg-stone-50 text-stone-700">{ fmt.Sprintf("%d", p) }</a>
+						}
+					}
+					if page < totalPages(total, pageSize) {
+						<a href={ templ.SafeURL(paginationURL(page+1, pageSize, search, status, seasonality, clientName, clientPhone, carPlate, orderID)) }
+							class="px-3 py-1 text-sm border border-stone-300 rounded-md hover:bg-stone-50 text-stone-700">Вперёд</a>
+					}
+				</div>
+			}
+		</div>
+	</div>
+}
+
+func formatOrderID(id int) string {
+	return fmt.Sprintf("%d", id)
+}
+
+func formatQuantity(q int) string {
+	return fmt.Sprintf("%d", q)
+}
+
+func formatDate(t interface{ Format(string) string }) string {
+	return t.Format("02.01.2006")
 }
 
 func totalPages(total, pageSize int) int {
@@ -114,8 +154,20 @@ func pageRange(current, total int) []int {
 	return pages
 }
 
-func paginationURL(page int, search, status, seasonality string) string {
-	u := fmt.Sprintf("/orders?page=%d", page)
+func paginationInfo(page, pageSize, total int) string {
+	if total == 0 {
+		return "Нет записей"
+	}
+	start := (page-1)*pageSize + 1
+	end := page * pageSize
+	if end > total {
+		end = total
+	}
+	return fmt.Sprintf("%d-%d из %d", start, end, total)
+}
+
+func paginationURL(page int, pageSize int, search, status, seasonality, clientName, clientPhone, carPlate, orderID string) string {
+	u := fmt.Sprintf("/orders?page=%d&page_size=%d", page, pageSize)
 	if search != "" {
 		u += "&search=" + url.QueryEscape(search)
 	}
@@ -124,6 +176,18 @@ func paginationURL(page int, search, status, seasonality string) string {
 	}
 	if seasonality != "" {
 		u += "&seasonality=" + url.QueryEscape(seasonality)
+	}
+	if clientName != "" {
+		u += "&client_name=" + url.QueryEscape(clientName)
+	}
+	if clientPhone != "" {
+		u += "&client_phone=" + url.QueryEscape(clientPhone)
+	}
+	if carPlate != "" {
+		u += "&car_plate=" + url.QueryEscape(carPlate)
+	}
+	if orderID != "" {
+		u += "&order_id=" + url.QueryEscape(orderID)
 	}
 	return u
 }

@@ -29,7 +29,7 @@ func Login(errorMsg string, csrfToken string) templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!doctype html><html lang=\"ru\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Вход - Хранение шин</title><link rel=\"stylesheet\" href=\"/static/output.css\"></head><body class=\"bg-gray-50 min-h-screen flex items-center justify-center\"><div class=\"w-full max-w-md px-4\"><div class=\"bg-white rounded-lg shadow-md p-8\"><h1 class=\"text-2xl font-bold text-center text-gray-900 mb-1\">Хранение шин</h1><p class=\"text-center text-gray-500 mb-6\">Вход в систему</p>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!doctype html><html lang=\"ru\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Вход - Хранение шин</title><link rel=\"stylesheet\" href=\"/static/output.css\"><link rel=\"icon\" type=\"image/svg+xml\" href=\"/static/favicon.svg\"></head><body class=\"bg-stone-50 min-h-screen flex items-center justify-center\"><div class=\"w-full max-w-md px-4\"><div class=\"bg-white rounded-lg shadow-md border border-stone-200 p-8\"><div class=\"flex items-center justify-center space-x-2 mb-1\"><svg class=\"w-8 h-8 text-amber-600\" viewBox=\"0 0 32 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"16\" cy=\"16\" r=\"14\" stroke=\"currentColor\" stroke-width=\"3\"></circle> <circle cx=\"16\" cy=\"16\" r=\"6\" stroke=\"currentColor\" stroke-width=\"2\"></circle> <circle cx=\"16\" cy=\"16\" r=\"2\" fill=\"currentColor\"></circle></svg><h1 class=\"text-2xl font-bold text-stone-900\">Хранение шин</h1></div><p class=\"text-center text-stone-500 mb-6\">Вход в систему</p>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -41,7 +41,7 @@ func Login(errorMsg string, csrfToken string) templ.Component {
 			var templ_7745c5c3_Var2 string
 			templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(errorMsg)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/login.templ`, Line: 19, Col: 16}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/login.templ`, Line: 27, Col: 16}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 			if templ_7745c5c3_Err != nil {
@@ -59,13 +59,13 @@ func Login(errorMsg string, csrfToken string) templ.Component {
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(csrfToken)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/login.templ`, Line: 23, Col: 56}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/login.templ`, Line: 31, Col: 56}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"><div class=\"mb-4\"><label for=\"username\" class=\"block text-sm font-medium text-gray-700 mb-1\">Логин</label> <input type=\"text\" id=\"username\" name=\"username\" required class=\"w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500\" autocomplete=\"username\"></div><div class=\"mb-6\"><label for=\"password\" class=\"block text-sm font-medium text-gray-700 mb-1\">Пароль</label> <input type=\"password\" id=\"password\" name=\"password\" required class=\"w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500\" autocomplete=\"current-password\"></div><button type=\"submit\" class=\"w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium\">Войти</button></form></div></div></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"><div class=\"mb-4\"><label for=\"username\" class=\"block text-sm font-medium text-stone-700 mb-1\">Логин</label> <input type=\"text\" id=\"username\" name=\"username\" required class=\"w-full px-3 py-2 border border-stone-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500\" autocomplete=\"username\"></div><div class=\"mb-6\"><label for=\"password\" class=\"block text-sm font-medium text-stone-700 mb-1\">Пароль</label> <input type=\"password\" id=\"password\" name=\"password\" required class=\"w-full px-3 py-2 border border-stone-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500\" autocomplete=\"current-password\"></div><button type=\"submit\" class=\"w-full bg-amber-600 text-white py-2 px-4 rounded-md hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium transition-colors\">Войти</button></form></div></div></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

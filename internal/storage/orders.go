@@ -15,6 +15,10 @@ type OrderFilter struct {
 	Search      string
 	Status      string
 	Seasonality string
+	OrderID     *int
+	ClientName  string
+	ClientPhone string
+	CarPlate    string
 	Page        int
 	PageSize    int
 }
@@ -188,18 +192,42 @@ func (s *OrderStore) List(filter OrderFilter) ([]model.Order, int, error) {
 	offset := (filter.Page - 1) * filter.PageSize
 
 	var (
-		where  []string
-		args   []interface{}
-		join   string
+		where []string
+		args  []interface{}
+		join  string
 	)
 
-	// If search is provided, use FTS5
+	// Determine if we need FTS5 join
+	needsFTS := filter.Search != "" || filter.ClientName != "" || filter.ClientPhone != "" || filter.CarPlate != "" || (filter.OrderID != nil)
+
+	if needsFTS {
+		join = "INNER JOIN orders_fts ON orders.id = CAST(orders_fts.order_id AS INTEGER)"
+	}
+
+	// Universal search: use FTS5 trigram MATCH for substring matching
 	if filter.Search != "" {
-		join = "INNER JOIN orders_fts ON orders.id = orders_fts.rowid"
+		// Trigram tokenizer supports plain substring matching
+		sanitized := strings.ReplaceAll(filter.Search, `"`, `""`)
 		where = append(where, "orders_fts MATCH ?")
-		// Sanitize for FTS5: wrap in quotes, escape internal quotes
-		sanitized := `"` + strings.ReplaceAll(filter.Search, `"`, `""`) + `"`
-		args = append(args, sanitized)
+		args = append(args, `"`+sanitized+`"`)
+	}
+
+	// Field-specific filters via LIKE on FTS5 columns
+	if filter.OrderID != nil {
+		where = append(where, "orders_fts.order_id = ?")
+		args = append(args, fmt.Sprintf("%d", *filter.OrderID))
+	}
+	if filter.ClientName != "" {
+		where = append(where, "orders_fts.client_name LIKE ?")
+		args = append(args, "%"+filter.ClientName+"%")
+	}
+	if filter.ClientPhone != "" {
+		where = append(where, "orders_fts.client_phone LIKE ?")
+		args = append(args, "%"+filter.ClientPhone+"%")
+	}
+	if filter.CarPlate != "" {
+		where = append(where, "orders_fts.car_plate LIKE ?")
+		args = append(args, "%"+filter.CarPlate+"%")
 	}
 
 	if filter.Status != "" {
@@ -281,6 +309,20 @@ func (s *OrderStore) List(filter OrderFilter) ([]model.Order, int, error) {
 	}
 
 	return orders, total, nil
+}
+
+// CountByStatus returns the total count and stored count for orders.
+func (s *OrderStore) CountByStatus() (total int, stored int, returned int, err error) {
+	err = s.db.QueryRow("SELECT COUNT(*) FROM orders").Scan(&total)
+	if err != nil {
+		return 0, 0, 0, fmt.Errorf("count total: %w", err)
+	}
+	err = s.db.QueryRow("SELECT COUNT(*) FROM orders WHERE status = 'stored'").Scan(&stored)
+	if err != nil {
+		return 0, 0, 0, fmt.Errorf("count stored: %w", err)
+	}
+	returned = total - stored
+	return total, stored, returned, nil
 }
 
 // UpdateStatus updates the status and returned_date of an order.

@@ -3,145 +3,116 @@ package orders
 import (
 	"fmt"
 	"tire-storage/internal/model"
+	"tire-storage/templates"
 )
 
-templ List(orders []model.Order, total int, page int, pageSize int, search string, status string, seasonality string, username string, role string, csrfToken string, flash string) {
-	<!DOCTYPE html>
-	<html lang="ru">
-	<head>
-		<meta charset="UTF-8"/>
-		<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-		<title>Записи - Хранение шин</title>
-		<link rel="stylesheet" href="/static/output.css"/>
-		<meta name="csrf-token" content={ csrfToken }/>
-		<script src="/static/htmx.min.js"></script>
-		<script defer src="/static/alpine.min.js"></script>
-	</head>
-	<body class="bg-gray-50 min-h-screen">
-		@nav(username, role, csrfToken)
-		if flash != "" {
-			<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-				<div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-md text-sm">
-					{ flash }
+templ List(ordersList []model.Order, total int, page int, pageSize int, search string, status string, seasonality string,
+	username string, role string, csrfToken string, flash string,
+	totalAll int, stored int, returned int,
+	clientName string, clientPhone string, carPlate string, orderID string) {
+	@templates.Layout("Записи", username, role, csrfToken, flash) {
+		<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+			<div>
+				<h1 class="text-2xl font-bold text-stone-900">Записи</h1>
+				<p class="text-sm text-stone-500 mt-1">
+					{ fmt.Sprintf("Всего: %d", totalAll) } · { fmt.Sprintf("На хранении: %d", stored) } · { fmt.Sprintf("Выдано: %d", returned) }
+				</p>
+			</div>
+			<a href="/orders/new" class="inline-flex items-center px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 transition-colors">
+				Новая запись
+			</a>
+		</div>
+		<!-- Search and filters -->
+		<form id="filters-form" class="bg-white rounded-lg shadow-sm border border-stone-200 p-4 mb-6">
+			<div class="flex flex-col gap-4">
+				<!-- Universal search -->
+				<div>
+					<input type="text" name="search" value={ search } placeholder="Поиск по всем полям..."
+						class="w-full px-3 py-2 border border-stone-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm"
+						hx-get="/orders"
+						hx-trigger="keyup changed delay:300ms"
+						hx-target="#orders-table"
+						hx-include="#filters-form"
+						hx-push-url="false"/>
 				</div>
-			</div>
-		}
-		<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-			<div class="bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded-md text-sm mb-6">
-				Убедитесь, что клиент подписал согласие на обработку персональных данных
-			</div>
-			<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
-				<h1 class="text-2xl font-bold text-gray-900">Записи</h1>
-				<a href="/orders/new" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700">
-					Новая запись
-				</a>
-			</div>
-			<div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
-				<div class="flex flex-col sm:flex-row gap-4">
-					<div class="flex-1">
-						<input type="text" name="search" value={ search } placeholder="Поиск по имени, телефону, авто, шинам..."
-							class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+				<!-- Field filters -->
+				<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+					<div>
+						<label class="block text-xs font-medium text-stone-500 mb-1">N заявки</label>
+						<input type="text" name="order_id" value={ orderID } placeholder="N"
+							class="w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
 							hx-get="/orders"
 							hx-trigger="keyup changed delay:300ms"
 							hx-target="#orders-table"
-							hx-include="[name='status'],[name='seasonality']"
+							hx-include="#filters-form"
 							hx-push-url="false"/>
 					</div>
-					<div class="flex gap-4">
+					<div>
+						<label class="block text-xs font-medium text-stone-500 mb-1">ФИО</label>
+						<input type="text" name="client_name" value={ clientName } placeholder="Имя"
+							class="w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+							hx-get="/orders"
+							hx-trigger="keyup changed delay:300ms"
+							hx-target="#orders-table"
+							hx-include="#filters-form"
+							hx-push-url="false"/>
+					</div>
+					<div>
+						<label class="block text-xs font-medium text-stone-500 mb-1">Телефон</label>
+						<input type="text" name="client_phone" value={ clientPhone } placeholder="Телефон"
+							class="w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+							hx-get="/orders"
+							hx-trigger="keyup changed delay:300ms"
+							hx-target="#orders-table"
+							hx-include="#filters-form"
+							hx-push-url="false"/>
+					</div>
+					<div>
+						<label class="block text-xs font-medium text-stone-500 mb-1">Номер авто</label>
+						<input type="text" name="car_plate" value={ carPlate } placeholder="Авто"
+							class="w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+							hx-get="/orders"
+							hx-trigger="keyup changed delay:300ms"
+							hx-target="#orders-table"
+							hx-include="#filters-form"
+							hx-push-url="false"/>
+					</div>
+					<div>
+						<label class="block text-xs font-medium text-stone-500 mb-1">Статус</label>
 						<select name="status"
-							class="px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+							class="w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
 							hx-get="/orders"
 							hx-trigger="change"
 							hx-target="#orders-table"
-							hx-include="[name='search'],[name='seasonality']"
+							hx-include="#filters-form"
 							hx-push-url="false">
-							<option value="">Все статусы</option>
+							<option value="">Все</option>
 							<option value="stored" selected?={ status == "stored" }>На хранении</option>
 							<option value="returned" selected?={ status == "returned" }>Выдано</option>
 						</select>
+					</div>
+					<div>
+						<label class="block text-xs font-medium text-stone-500 mb-1">Сезон</label>
 						<select name="seasonality"
-							class="px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+							class="w-full px-2 py-1.5 border border-stone-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
 							hx-get="/orders"
 							hx-trigger="change"
 							hx-target="#orders-table"
-							hx-include="[name='search'],[name='status']"
+							hx-include="#filters-form"
 							hx-push-url="false">
-							<option value="">Все сезоны</option>
+							<option value="">Все</option>
 							<option value="winter" selected?={ seasonality == "winter" }>Зимняя</option>
 							<option value="summer" selected?={ seasonality == "summer" }>Летняя</option>
 							<option value="allseason" selected?={ seasonality == "allseason" }>Всесезонная</option>
 						</select>
 					</div>
 				</div>
+				<input type="hidden" name="page_size" value={ fmt.Sprintf("%d", pageSize) }/>
 			</div>
-			<div id="orders-table">
-				@Rows(orders, total, page, pageSize, search, status, seasonality)
-			</div>
-		</main>
-	</body>
-	</html>
-}
-
-templ nav(username string, role string, csrfToken string) {
-	<nav class="bg-white shadow-sm border-b border-gray-200" x-data="{ mobileOpen: false }">
-		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-			<div class="flex justify-between h-16">
-				<div class="flex items-center">
-					<a href="/orders" class="text-xl font-bold text-gray-900">Хранение шин</a>
-					<div class="hidden sm:ml-8 sm:flex sm:space-x-4">
-						<a href="/orders" class="text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Записи</a>
-						if role == "super_admin" {
-							<a href="/users" class="text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Пользователи</a>
-							<a href="/settings" class="text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Настройки</a>
-							<a href="/audit-log" class="text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Журнал</a>
-						}
-					</div>
-				</div>
-				<div class="hidden sm:flex sm:items-center sm:space-x-4">
-					<span class="text-sm text-gray-600">{ username }</span>
-					<form method="POST" action="/logout">
-						<input type="hidden" name="_csrf" value={ csrfToken }/>
-						<button type="submit" class="text-sm text-red-600 hover:text-red-800 font-medium">Выход</button>
-					</form>
-				</div>
-				<div class="flex items-center sm:hidden">
-					<button @click="mobileOpen = !mobileOpen" class="text-gray-600 hover:text-gray-900 p-2">
-						<svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-							<path x-show="!mobileOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-							<path x-show="mobileOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-						</svg>
-					</button>
-				</div>
-			</div>
+		</form>
+		<div id="orders-table">
+			@Rows(ordersList, total, page, pageSize, search, status, seasonality,
+				clientName, clientPhone, carPlate, orderID)
 		</div>
-		<div x-show="mobileOpen" x-transition class="sm:hidden border-t border-gray-200">
-			<div class="px-4 py-3 space-y-1">
-				<a href="/orders" class="block text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Записи</a>
-				if role == "super_admin" {
-					<a href="/users" class="block text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Пользователи</a>
-					<a href="/settings" class="block text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Настройки</a>
-					<a href="/audit-log" class="block text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Журнал</a>
-				}
-				<div class="border-t border-gray-200 pt-2 mt-2">
-					<span class="block text-sm text-gray-600 px-3 py-1">{ username }</span>
-					<form method="POST" action="/logout">
-						<input type="hidden" name="_csrf" value={ csrfToken }/>
-						<button type="submit" class="block w-full text-left text-sm text-red-600 hover:text-red-800 font-medium px-3 py-2">Выход</button>
-					</form>
-				</div>
-			</div>
-		</div>
-	</nav>
-}
-
-func formatOrderID(id int) string {
-	return fmt.Sprintf("%d", id)
-}
-
-func formatQuantity(q int) string {
-	return fmt.Sprintf("%d", q)
-}
-
-func formatDate(t interface{ Format(string) string }) string {
-	return t.Format("02.01.2006")
+	}
 }

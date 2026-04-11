@@ -23,12 +23,27 @@ func (h *Handler) OrdersList(c echo.Context) error {
 		page = 1
 	}
 
+	pageSize, _ := strconv.Atoi(c.QueryParam("page_size"))
+	if pageSize != 20 && pageSize != 50 && pageSize != 100 {
+		pageSize = 20
+	}
+
 	filter := storage.OrderFilter{
 		Search:      strings.TrimSpace(c.QueryParam("search")),
 		Status:      c.QueryParam("status"),
 		Seasonality: c.QueryParam("seasonality"),
+		ClientName:  strings.TrimSpace(c.QueryParam("client_name")),
+		ClientPhone: strings.TrimSpace(c.QueryParam("client_phone")),
+		CarPlate:    strings.TrimSpace(c.QueryParam("car_plate")),
 		Page:        page,
-		PageSize:    20,
+		PageSize:    pageSize,
+	}
+
+	// Parse order_id filter
+	if oidStr := strings.TrimSpace(c.QueryParam("order_id")); oidStr != "" {
+		if oid, err := strconv.Atoi(oidStr); err == nil {
+			filter.OrderID = &oid
+		}
 	}
 
 	ordersList, total, err := h.OrderStore.List(filter)
@@ -36,18 +51,30 @@ func (h *Handler) OrdersList(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusInternalServerError, "Ошибка загрузки записей")
 	}
 
+	// Get stats for header
+	totalAll, stored, returned, _ := h.OrderStore.CountByStatus()
+
 	// HTMX partial response
 	if c.Request().Header.Get("HX-Request") == "true" {
-		return orders.Rows(ordersList, total, page, filter.PageSize, filter.Search, filter.Status, filter.Seasonality).
+		return orders.Rows(ordersList, total, page, pageSize, filter.Search, filter.Status, filter.Seasonality,
+			filter.ClientName, filter.ClientPhone, filter.CarPlate, intPtrToStr(filter.OrderID)).
 			Render(c.Request().Context(), c.Response())
 	}
 
 	_, username, role := middleware.GetUserFromContext(c)
 	flash := h.getFlash(c)
 
-	return orders.List(ordersList, total, page, filter.PageSize, filter.Search, filter.Status, filter.Seasonality,
-		username, role, csrfToken(c), flash).
+	return orders.List(ordersList, total, page, pageSize, filter.Search, filter.Status, filter.Seasonality,
+		username, role, csrfToken(c), flash, totalAll, stored, returned,
+		filter.ClientName, filter.ClientPhone, filter.CarPlate, intPtrToStr(filter.OrderID)).
 		Render(c.Request().Context(), c.Response())
+}
+
+func intPtrToStr(p *int) string {
+	if p == nil {
+		return ""
+	}
+	return fmt.Sprintf("%d", *p)
 }
 
 // OrderNew handles GET /orders/new — renders empty order form.
@@ -71,10 +98,6 @@ func (h *Handler) OrderCreate(c echo.Context) error {
 	order, errors := h.parseOrderForm(c)
 	order.CreatedBy = userID
 	order.Status = "stored"
-
-	if !order.ConsentGiven {
-		errors["consent_given"] = "Необходимо получить согласие клиента на обработку персональных данных"
-	}
 
 	if len(errors) > 0 {
 		data := orders.OrderFormData{
@@ -185,8 +208,8 @@ func (h *Handler) OrderUpdate(c echo.Context) error {
 		return c.Redirect(http.StatusFound, fmt.Sprintf("/orders/%d/print", order.ID))
 	}
 
-	h.setFlash(c, "Запись успешно обновлена")
-	return c.Redirect(http.StatusFound, fmt.Sprintf("/orders/%d/edit", order.ID))
+	h.setFlash(c, fmt.Sprintf("Запись №%d обновлена", order.ID))
+	return c.Redirect(http.StatusFound, "/orders")
 }
 
 // OrderUpdateStatus handles POST /orders/:id/status — marks order as returned.
@@ -201,8 +224,8 @@ func (h *Handler) OrderUpdateStatus(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusInternalServerError, "Ошибка обновления статуса")
 	}
 
-	h.setFlash(c, "Заказ отмечен как выданный")
-	return c.Redirect(http.StatusFound, fmt.Sprintf("/orders/%d/edit", id))
+	h.setFlash(c, fmt.Sprintf("Запись №%d отмечена как выданная", id))
+	return c.Redirect(http.StatusFound, "/orders")
 }
 
 // parseOrderForm extracts and validates order data from the form.
@@ -218,7 +241,7 @@ func (h *Handler) parseOrderForm(c echo.Context) (*model.Order, map[string]strin
 		TireCondition: strings.TrimSpace(c.FormValue("tire_condition")),
 		Seasonality:   c.FormValue("seasonality"),
 		Notes:         strings.TrimSpace(c.FormValue("notes")),
-		ConsentGiven:  c.FormValue("consent_given") == "true",
+		ConsentGiven:  true, // Auto-set consent
 		WithRims:      c.FormValue("with_rims") == "true",
 	}
 

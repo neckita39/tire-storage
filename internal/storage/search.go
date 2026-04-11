@@ -16,7 +16,7 @@ func NewSearchStore(db *sql.DB) *SearchStore {
 }
 
 // UpdateIndex replaces the FTS5 entry for the given order with decrypted values.
-// Uses rowid = orderID so we can retrieve the order ID from contentless FTS5 results.
+// For trigram tokenizer, we use order_id column to store the ID as text.
 func (s *SearchStore) UpdateIndex(orderID int, clientName, clientPhone, carPlate, tireName string) error {
 	tx, err := s.db.Begin()
 	if err != nil {
@@ -24,17 +24,15 @@ func (s *SearchStore) UpdateIndex(orderID int, clientName, clientPhone, carPlate
 	}
 	defer tx.Rollback()
 
-	// Delete old entry by rowid
-	if _, err := tx.Exec("DELETE FROM orders_fts WHERE rowid = ?", orderID); err != nil {
+	// Delete old entry by order_id
+	if _, err := tx.Exec("DELETE FROM orders_fts WHERE order_id = ?", fmt.Sprintf("%d", orderID)); err != nil {
 		return fmt.Errorf("delete old index: %w", err)
 	}
 
-	// Insert new entry with explicit rowid = orderID.
-	// The order_id column is also set for completeness, though contentless FTS5
-	// won't return column values — we rely on rowid for identification.
+	// Insert new entry
 	if _, err := tx.Exec(
-		"INSERT INTO orders_fts (rowid, order_id, client_name, client_phone, car_plate, tire_name) VALUES (?, ?, ?, ?, ?, ?)",
-		orderID, fmt.Sprintf("%d", orderID), clientName, clientPhone, carPlate, tireName,
+		"INSERT INTO orders_fts (order_id, client_name, client_phone, car_plate, tire_name) VALUES (?, ?, ?, ?, ?)",
+		fmt.Sprintf("%d", orderID), clientName, clientPhone, carPlate, tireName,
 	); err != nil {
 		return fmt.Errorf("insert index: %w", err)
 	}
@@ -48,16 +46,15 @@ func (s *SearchStore) UpdateIndex(orderID int, clientName, clientPhone, carPlate
 
 // DeleteIndex removes the FTS5 entry for the given order.
 func (s *SearchStore) DeleteIndex(orderID int) error {
-	if _, err := s.db.Exec("DELETE FROM orders_fts WHERE rowid = ?", orderID); err != nil {
+	if _, err := s.db.Exec("DELETE FROM orders_fts WHERE order_id = ?", fmt.Sprintf("%d", orderID)); err != nil {
 		return fmt.Errorf("delete index: %w", err)
 	}
 	return nil
 }
 
-// Search returns order IDs matching the FTS5 query.
-// Uses rowid to retrieve order IDs since contentless FTS5 tables don't store column values.
+// Search returns order IDs matching the FTS5 trigram query.
 func (s *SearchStore) Search(query string) ([]int, error) {
-	rows, err := s.db.Query("SELECT rowid FROM orders_fts WHERE orders_fts MATCH ?", query)
+	rows, err := s.db.Query("SELECT order_id FROM orders_fts WHERE orders_fts MATCH ?", query)
 	if err != nil {
 		return nil, fmt.Errorf("search: %w", err)
 	}
@@ -65,9 +62,13 @@ func (s *SearchStore) Search(query string) ([]int, error) {
 
 	var ids []int
 	for rows.Next() {
-		var id int
-		if err := rows.Scan(&id); err != nil {
+		var idStr string
+		if err := rows.Scan(&idStr); err != nil {
 			return nil, fmt.Errorf("scan order id: %w", err)
+		}
+		var id int
+		if _, err := fmt.Sscanf(idStr, "%d", &id); err != nil {
+			continue
 		}
 		ids = append(ids, id)
 	}

@@ -41,7 +41,7 @@ func Settings(settings map[string]string, errors map[string]string, username str
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<h1 class=\"text-2xl font-bold text-gray-900 mb-2\">Настройки</h1>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<h1 class=\"text-2xl font-bold text-stone-900 mb-2\">Настройки</h1>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -64,7 +64,7 @@ func Settings(settings map[string]string, errors map[string]string, username str
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " <form method=\"POST\" action=\"/settings\"><input type=\"hidden\" name=\"_csrf\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " <form method=\"POST\" action=\"/settings\" class=\"max-w-2xl\"><input type=\"hidden\" name=\"_csrf\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -77,7 +77,7 @@ func Settings(settings map[string]string, errors map[string]string, username str
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"><div class=\"bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6\"><h2 class=\"text-lg font-semibold text-gray-900 mb-1\">Реквизиты организации</h2><p class=\"text-sm text-gray-500 mb-6\">Эти данные будут использоваться в квитанциях и политике обработки персональных данных.</p><div class=\"space-y-4\"><div><label for=\"company_name\" class=\"block text-sm font-medium text-gray-700 mb-1\">Наименование <span class=\"text-red-500\">*</span></label> ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"><div class=\"bg-white rounded-lg shadow-sm border border-stone-200 p-6 mb-6\"><h2 class=\"text-lg font-semibold text-stone-900 mb-1\">Реквизиты организации</h2><p class=\"text-sm text-stone-500 mb-6\">Эти данные будут использоваться в квитанциях и политике обработки персональных данных.</p><div class=\"space-y-4\"><div><label for=\"company_name\" class=\"block text-sm font-medium text-stone-700 mb-1\">Наименование <span class=\"text-red-500\">*</span></label> ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -135,7 +135,7 @@ func Settings(settings map[string]string, errors map[string]string, username str
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</div><div><label for=\"company_inn\" class=\"block text-sm font-medium text-gray-700 mb-1\">ИНН <span class=\"text-red-500\">*</span></label> ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</div><div><label for=\"company_inn\" class=\"block text-sm font-medium text-stone-700 mb-1\">ИНН <span class=\"text-red-500\">*</span></label> ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -193,7 +193,7 @@ func Settings(settings map[string]string, errors map[string]string, username str
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</div><div><label for=\"company_address\" class=\"block text-sm font-medium text-gray-700 mb-1\">Адрес <span class=\"text-red-500\">*</span></label> ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</div><div><label for=\"company_address\" class=\"block text-sm font-medium text-stone-700 mb-1\">Адрес <span class=\"text-red-500\">*</span></label> ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -251,7 +251,7 @@ func Settings(settings map[string]string, errors map[string]string, username str
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</div><div><label for=\"company_phone\" class=\"block text-sm font-medium text-gray-700 mb-1\">Телефон</label> <input type=\"text\" id=\"company_phone\" name=\"company_phone\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</div><div><label for=\"company_phone\" class=\"block text-sm font-medium text-stone-700 mb-1\">Телефон</label> <input type=\"text\" id=\"company_phone\" name=\"company_phone\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -264,7 +264,7 @@ func Settings(settings map[string]string, errors map[string]string, username str
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "\" class=\"w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm\"></div><div><label for=\"company_email\" class=\"block text-sm font-medium text-gray-700 mb-1\">Email</label> <input type=\"email\" id=\"company_email\" name=\"company_email\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "\" class=\"w-full px-3 py-2 border border-stone-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm\"></div><div><label for=\"company_email\" class=\"block text-sm font-medium text-stone-700 mb-1\">Email</label> <input type=\"email\" id=\"company_email\" name=\"company_email\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -277,7 +277,7 @@ func Settings(settings map[string]string, errors map[string]string, username str
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "\" class=\"w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm\"></div></div></div><button type=\"submit\" class=\"px-6 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700\">Сохранить</button></form>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "\" class=\"w-full px-3 py-2 border border-stone-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm\"></div></div></div><button type=\"submit\" class=\"px-6 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 transition-colors\">Сохранить</button></form>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -299,11 +299,11 @@ func settingsVal(settings map[string]string, key string) string {
 }
 
 func settingsInputClass(errors map[string]string, field string) string {
-	base := "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+	base := "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
 	if _, ok := errors[field]; ok {
 		return base + " border-red-300 focus:border-red-500"
 	}
-	return base + " border-gray-300 focus:border-blue-500"
+	return base + " border-stone-300 focus:border-amber-500"
 }
 
 var _ = templruntime.GeneratedTemplate
