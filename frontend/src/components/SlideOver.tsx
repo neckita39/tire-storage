@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 interface SlideOverProps {
   open: boolean
@@ -9,49 +9,48 @@ interface SlideOverProps {
   footer?: ReactNode
 }
 
+const ANIM_MS = 300
+
 export default function SlideOver({ open, onClose, onMinimize, title, children, footer }: SlideOverProps) {
-  const [mounted, setMounted] = useState(false)
+  const [render, setRender] = useState(false)
   const [visible, setVisible] = useState(false)
+  const closing = useRef(false)
 
   useEffect(() => {
     if (open) {
-      setMounted(true)
-      // Trigger animation after mount
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => setVisible(true))
-      })
-    } else {
+      closing.current = false
+      setRender(true)
+      // Next frame: trigger slide-in
+      requestAnimationFrame(() => requestAnimationFrame(() => setVisible(true)))
+    } else if (render && !closing.current) {
+      // Start close animation
+      closing.current = true
       setVisible(false)
-      const timer = setTimeout(() => setMounted(false), 300)
-      return () => clearTimeout(timer)
+      setTimeout(() => {
+        setRender(false)
+        closing.current = false
+      }, ANIM_MS)
     }
-  }, [open])
+  }, [open, render])
 
   useEffect(() => {
     if (!open) return
-
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
-    }
-
-    document.addEventListener('keydown', handleKeyDown)
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
-
     return () => {
-      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
   }, [open, onClose])
 
-  if (!mounted) return null
+  if (!render) return null
 
   return (
     <div className="fixed inset-0 z-40">
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 bg-black/30 transition-opacity duration-300 ${
-          visible ? 'opacity-100' : 'opacity-0'
-        }`}
+        className={`fixed inset-0 bg-black transition-opacity duration-300 ${visible ? 'opacity-30' : 'opacity-0'}`}
         onClick={onClose}
       />
 
@@ -61,7 +60,7 @@ export default function SlideOver({ open, onClose, onMinimize, title, children, 
           visible ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
-        {/* Left-side tabs (Bitrix-style) */}
+        {/* Left tabs (Bitrix-style) */}
         <div className="absolute left-0 top-4 -translate-x-full flex flex-col gap-1">
           <button
             type="button"
