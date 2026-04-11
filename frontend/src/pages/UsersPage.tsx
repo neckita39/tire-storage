@@ -209,7 +209,7 @@ export default function UsersPage() {
                       <td className="px-4 py-3 font-medium text-stone-900">{user.username}</td>
                       <td className="px-4 py-3">
                         <Badge variant={user.role === 'super_admin' ? 'purple' : 'blue'}>
-                          {user.role === 'super_admin' ? 'Суперадминистратор' : 'Администратор'}
+                          {user.role === 'super_admin' ? 'Владелец' : 'Администратор'}
                         </Badge>
                       </td>
                       <td className="px-4 py-3">

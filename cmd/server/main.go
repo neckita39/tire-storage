@@ -177,5 +177,5 @@ func createAdmin() {
 		log.Fatalf("Ошибка создания пользователя: %v", err)
 	}
 
-	fmt.Printf("Суперадминистратор '%s' успешно создан (ID: %d)\n", user.Username, user.ID)
+	fmt.Printf("Владелец '%s' успешно создан (ID: %d)\n", user.Username, user.ID)
 }

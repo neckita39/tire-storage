@@ -122,11 +122,9 @@ func NewSessionStore(secretKey string, secureCookie bool) *sessions.CookieStore 
 func CreateSession(c echo.Context, store *sessions.CookieStore, user *model.User) error {
 	sess, err := store.Get(c.Request(), sessionName)
 	if err != nil {
-		// If existing session is corrupt, create a fresh one
-		sess, err = store.New(c.Request(), sessionName)
-		if err != nil {
-			return err
-		}
+		// If existing session is corrupt, create a fresh one.
+		// store.New may return error but still returns a usable session.
+		sess, _ = store.New(c.Request(), sessionName)
 	}
 
 	sess.Values["user_id"] = user.ID

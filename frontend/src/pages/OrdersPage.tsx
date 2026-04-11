@@ -271,7 +271,6 @@ function OrderForm({ order, onClose }: OrderFormProps) {
               error={fieldErrors.car_plate}
               placeholder="А123БВ39"
               hint="Формат: А123БВ39"
-              className="font-mono"
             />
           </div>
 
