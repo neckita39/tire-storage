@@ -56,14 +56,14 @@ func Print(data PrintData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</title><style>\n\t\t\t* { margin: 0; padding: 0; box-sizing: border-box; }\n\t\t\tbody { font-family: 'Times New Roman', Times, serif; font-size: 9pt; color: #000; padding: 10px; }\n\t\t\t.no-print { margin-bottom: 20px; padding: 15px; background: #f5f5f5; border-radius: 8px; }\n\t\t\t.no-print button { padding: 8px 20px; font-size: 14px; cursor: pointer; border: none; border-radius: 4px; margin-right: 10px; }\n\t\t\t.no-print .btn-print { background: #2563eb; color: #fff; }\n\t\t\t.no-print .btn-back { background: #e5e7eb; color: #374151; text-decoration: none; display: inline-block; padding: 8px 20px; font-size: 14px; border-radius: 4px; }\n\t\t\t.no-print label { font-size: 14px; margin-left: 15px; cursor: pointer; }\n\t\t\t.receipt { max-width: 700px; margin: 0 auto; page-break-inside: avoid; }\n\t\t\t.cut-line { border-top: 2px dashed #999; margin: 8px 0; text-align: center; color: #999; font-size: 8pt; padding-top: 3px; }\n\t\t\t.company-header { text-align: center; margin-bottom: 4px; }\n\t\t\t.company-header h2 { font-size: 11pt; margin-bottom: 1px; }\n\t\t\t.company-header p { font-size: 8pt; color: #555; }\n\t\t\t.receipt-title { text-align: center; font-size: 11pt; font-weight: bold; text-transform: uppercase; margin: 4px 0 2px; }\n\t\t\t.receipt-number { text-align: center; font-size: 9pt; margin-bottom: 4px; }\n\t\t\t.data-table { width: 100%; border-collapse: collapse; margin-bottom: 4px; }\n\t\t\t.data-table th, .data-table td { border: 1px solid #333; padding: 1px 5px; text-align: left; font-size: 9pt; }\n\t\t\t.data-table th { background: #f0f0f0; font-weight: bold; width: 35%; }\n\t\t\t.section-title { font-size: 9pt; font-weight: bold; margin: 4px 0 2px; }\n\t\t\t.consent-line { margin: 6px 0; font-size: 8pt; }\n\t\t\t.signature-block { margin-top: 8px; }\n\t\t\t.signature-line { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 9pt; }\n\t\t\t.signature-line span:last-child { flex: 0 0 200px; border-bottom: 1px solid #000; }\n\n\t\t\t@media print {\n\t\t\t\t.no-print { display: none !important; }\n\t\t\t\tbody { padding: 0; font-size: 9pt; }\n\t\t\t\t.receipt { max-width: 100%; }\n\t\t\t\t@page { size: A4; margin: 10mm; }\n\t\t\t}\n\t\t\t@media print {\n\t\t\t\tbody.single-copy .second-receipt,\n\t\t\t\tbody.single-copy .cut-line { display: none !important; }\n\t\t\t}\n\t\t</style></head><body><div class=\"no-print\"><button class=\"btn-print\" onclick=\"window.print()\">Печать</button> <a class=\"btn-back\" href=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</title><style>\n\t\t\t* { margin: 0; padding: 0; box-sizing: border-box; }\n\t\t\tbody { font-family: 'Times New Roman', Times, serif; font-size: 9pt; color: #000; padding: 10px; }\n\t\t\t.no-print { margin-bottom: 20px; padding: 15px; background: #faf8f5; border-radius: 8px; border: 1px solid #e8e2d9; }\n\t\t\t.no-print button { padding: 8px 20px; font-size: 14px; cursor: pointer; border: none; border-radius: 6px; margin-right: 10px; font-weight: 500; }\n\t\t\t.no-print .btn-print { background: #d97706; color: #fff; }\n\t\t\t.no-print .btn-print:hover { background: #b45309; }\n\t\t\t.no-print .btn-back { background: #fff; color: #44403c; text-decoration: none; display: inline-block; padding: 8px 20px; font-size: 14px; border-radius: 6px; border: 1px solid #e8e2d9; font-weight: 500; }\n\t\t\t.no-print .btn-back:hover { background: #faf8f5; }\n\t\t\t.no-print label { font-size: 14px; margin-left: 15px; cursor: pointer; color: #44403c; }\n\t\t\t.receipt { max-width: 700px; margin: 0 auto; page-break-inside: avoid; }\n\t\t\t.cut-line { border-top: 2px dashed #999; margin: 8px 0; text-align: center; color: #999; font-size: 8pt; padding-top: 3px; }\n\t\t\t.company-header { text-align: center; margin-bottom: 4px; }\n\t\t\t.company-header h2 { font-size: 11pt; margin-bottom: 1px; }\n\t\t\t.company-header p { font-size: 8pt; color: #555; }\n\t\t\t.receipt-title { text-align: center; font-size: 11pt; font-weight: bold; text-transform: uppercase; margin: 4px 0 2px; }\n\t\t\t.receipt-number { text-align: center; font-size: 9pt; margin-bottom: 4px; }\n\t\t\t.data-table { width: 100%; border-collapse: collapse; margin-bottom: 4px; }\n\t\t\t.data-table th, .data-table td { border: 1px solid #333; padding: 1px 5px; text-align: left; font-size: 9pt; }\n\t\t\t.data-table th { background: #f0f0f0; font-weight: bold; width: 35%; }\n\t\t\t.section-title { font-size: 9pt; font-weight: bold; margin: 4px 0 2px; }\n\t\t\t.consent-line { margin: 6px 0; font-size: 8pt; }\n\t\t\t.signature-block { margin-top: 8px; }\n\t\t\t.signature-line { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 9pt; }\n\t\t\t.signature-line span:last-child { flex: 0 0 200px; border-bottom: 1px solid #000; }\n\n\t\t\t@media print {\n\t\t\t\t.no-print { display: none !important; }\n\t\t\t\tbody { padding: 0; font-size: 9pt; }\n\t\t\t\t.receipt { max-width: 100%; }\n\t\t\t\t@page { size: A4; margin: 10mm; }\n\t\t\t}\n\t\t\t@media print {\n\t\t\t\tbody.single-copy .second-receipt,\n\t\t\t\tbody.single-copy .cut-line { display: none !important; }\n\t\t\t}\n\t\t</style></head><body><div class=\"no-print\"><button class=\"btn-print\" onclick=\"window.print()\">Печать</button> <a class=\"btn-back\" href=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 templ.SafeURL
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(fmt.Sprintf("/orders/%d/edit", data.Order.ID)))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 63, Col: 90}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 65, Col: 90}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
@@ -121,7 +121,7 @@ func receiptContent(data PrintData) templ.Component {
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(data.CompanyName)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 85, Col: 24}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 87, Col: 24}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 		if templ_7745c5c3_Err != nil {
@@ -139,7 +139,7 @@ func receiptContent(data PrintData) templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(data.CompanyINN)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 87, Col: 31}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 89, Col: 31}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -158,7 +158,7 @@ func receiptContent(data PrintData) templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(data.CompanyAddr)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 90, Col: 24}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 92, Col: 24}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -182,7 +182,7 @@ func receiptContent(data PrintData) templ.Component {
 				var templ_7745c5c3_Var8 string
 				templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(data.CompanyPhone)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 95, Col: 33}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 97, Col: 33}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 				if templ_7745c5c3_Err != nil {
@@ -197,7 +197,7 @@ func receiptContent(data PrintData) templ.Component {
 				var templ_7745c5c3_Var9 string
 				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(" | ")
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 98, Col: 12}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 100, Col: 12}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 				if templ_7745c5c3_Err != nil {
@@ -216,7 +216,7 @@ func receiptContent(data PrintData) templ.Component {
 				var templ_7745c5c3_Var10 string
 				templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(data.CompanyEmail)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 101, Col: 31}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 103, Col: 31}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 				if templ_7745c5c3_Err != nil {
@@ -235,7 +235,7 @@ func receiptContent(data PrintData) templ.Component {
 		var templ_7745c5c3_Var11 string
 		templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("№ %d от %s", data.Order.ID, data.Order.ReceivedDate.Format("02.01.2006")))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 109, Col: 94}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 111, Col: 94}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 		if templ_7745c5c3_Err != nil {
@@ -248,7 +248,7 @@ func receiptContent(data PrintData) templ.Component {
 		var templ_7745c5c3_Var12 string
 		templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(data.Order.ClientName)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 116, Col: 30}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 118, Col: 30}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 		if templ_7745c5c3_Err != nil {
@@ -261,7 +261,7 @@ func receiptContent(data PrintData) templ.Component {
 		var templ_7745c5c3_Var13 string
 		templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(data.Order.ClientPhone)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 120, Col: 31}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 122, Col: 31}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 		if templ_7745c5c3_Err != nil {
@@ -274,7 +274,7 @@ func receiptContent(data PrintData) templ.Component {
 		var templ_7745c5c3_Var14 string
 		templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(data.Order.ClientAddress)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 124, Col: 33}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 126, Col: 33}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 		if templ_7745c5c3_Err != nil {
@@ -287,7 +287,7 @@ func receiptContent(data PrintData) templ.Component {
 		var templ_7745c5c3_Var15 string
 		templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(data.Order.CarPlate)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 128, Col: 28}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 130, Col: 28}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 		if templ_7745c5c3_Err != nil {
@@ -300,7 +300,7 @@ func receiptContent(data PrintData) templ.Component {
 		var templ_7745c5c3_Var16 string
 		templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(data.Order.TireName)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 136, Col: 28}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 138, Col: 28}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 		if templ_7745c5c3_Err != nil {
@@ -313,7 +313,7 @@ func receiptContent(data PrintData) templ.Component {
 		var templ_7745c5c3_Var17 string
 		templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d", data.Order.Quantity))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 140, Col: 47}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 142, Col: 47}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 		if templ_7745c5c3_Err != nil {
@@ -326,7 +326,7 @@ func receiptContent(data PrintData) templ.Component {
 		var templ_7745c5c3_Var18 string
 		templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(data.Order.WithRimsDisplay())
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 144, Col: 37}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 146, Col: 37}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 		if templ_7745c5c3_Err != nil {
@@ -339,7 +339,7 @@ func receiptContent(data PrintData) templ.Component {
 		var templ_7745c5c3_Var19 string
 		templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(data.Order.SeasonalityDisplay())
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 148, Col: 40}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 150, Col: 40}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 		if templ_7745c5c3_Err != nil {
@@ -352,7 +352,7 @@ func receiptContent(data PrintData) templ.Component {
 		var templ_7745c5c3_Var20 string
 		templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(data.Order.TireCondition)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 152, Col: 33}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 154, Col: 33}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 		if templ_7745c5c3_Err != nil {
@@ -365,7 +365,7 @@ func receiptContent(data PrintData) templ.Component {
 		var templ_7745c5c3_Var21 string
 		templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(data.Order.ReceivedDate.Format("02.01.2006"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 160, Col: 53}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 162, Col: 53}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 		if templ_7745c5c3_Err != nil {
@@ -379,7 +379,7 @@ func receiptContent(data PrintData) templ.Component {
 			var templ_7745c5c3_Var22 string
 			templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(data.Order.StorageUntil.Format("02.01.2006"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 166, Col: 51}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 168, Col: 51}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 			if templ_7745c5c3_Err != nil {
@@ -393,7 +393,7 @@ func receiptContent(data PrintData) templ.Component {
 		var templ_7745c5c3_Var23 string
 		templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(data.Order.PriceDisplay())
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 172, Col: 34}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/orders/print.templ`, Line: 174, Col: 34}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 		if templ_7745c5c3_Err != nil {

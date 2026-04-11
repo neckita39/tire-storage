@@ -1,0 +1,100 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - button [ref=e3] [cursor=pointer]:
+      - img [ref=e4]
+    - generic [ref=e6]: Хранение шин
+    - generic [ref=e7]: testadmin
+  - complementary [ref=e8]:
+    - link "Хранение шин ИП Елисеев А.Л." [ref=e10] [cursor=pointer]:
+      - /url: /orders
+      - img [ref=e11]
+      - generic [ref=e15]:
+        - generic [ref=e16]: Хранение шин
+        - generic [ref=e17]: ИП Елисеев А.Л.
+    - navigation [ref=e18]:
+      - link "Записи" [ref=e19] [cursor=pointer]:
+        - /url: /orders
+      - link "Пользователи" [ref=e20] [cursor=pointer]:
+        - /url: /users
+      - link "Настройки" [ref=e21] [cursor=pointer]:
+        - /url: /settings
+      - link "Журнал" [ref=e22] [cursor=pointer]:
+        - /url: /audit-log
+    - generic [ref=e23]:
+      - generic [ref=e24]: testadmin
+      - button "Выход" [ref=e26] [cursor=pointer]
+  - main [ref=e27]:
+    - generic [ref=e28]:
+      - generic [ref=e29]:
+        - generic [ref=e30]:
+          - heading "Записи" [level=1] [ref=e31]
+          - paragraph [ref=e32]: "Всего: 1 · На хранении: 1 · Выдано: 0"
+        - link "Новая запись" [ref=e33] [cursor=pointer]:
+          - /url: /orders/new
+      - generic [ref=e35]:
+        - textbox "Поиск по всем полям..." [ref=e37]
+        - generic [ref=e38]:
+          - generic [ref=e39]:
+            - generic [ref=e40]: N заявки
+            - textbox "N" [ref=e41]
+          - generic [ref=e42]:
+            - generic [ref=e43]: ФИО
+            - textbox "Имя" [ref=e44]
+          - generic [ref=e45]:
+            - generic [ref=e46]: Телефон
+            - textbox "Телефон" [ref=e47]
+          - generic [ref=e48]:
+            - generic [ref=e49]: Номер авто
+            - textbox "Авто" [ref=e50]
+          - generic [ref=e51]:
+            - generic [ref=e52]: Статус
+            - combobox [ref=e53]:
+              - option "Все" [selected]
+              - option "На хранении"
+              - option "Выдано"
+          - generic [ref=e54]:
+            - generic [ref=e55]: Сезон
+            - combobox [ref=e56]:
+              - option "Все" [selected]
+              - option "Зимняя"
+              - option "Летняя"
+              - option "Всесезонная"
+      - generic [ref=e58]:
+        - table [ref=e60]:
+          - rowgroup [ref=e61]:
+            - row "N Клиент Авто Шины Шт. Дата Статус Действия" [ref=e62]:
+              - columnheader "N" [ref=e63]
+              - columnheader "Клиент" [ref=e64]
+              - columnheader "Авто" [ref=e65]
+              - columnheader "Шины" [ref=e66]
+              - columnheader "Шт." [ref=e67]
+              - columnheader "Дата" [ref=e68]
+              - columnheader "Статус" [ref=e69]
+              - columnheader "Действия" [ref=e70]
+          - rowgroup [ref=e71]:
+            - row "1 Иванов Иван Иванович +79291646463 х111хх39 Nokian Hakkapeliitta R5 Зимняя · с дисками 4 11.04.2026 На хранении Изменить Печать" [ref=e72]:
+              - cell "1" [ref=e73]
+              - cell "Иванов Иван Иванович +79291646463" [ref=e74]:
+                - generic [ref=e75]: Иванов Иван Иванович
+                - generic [ref=e76]: "+79291646463"
+              - cell "х111хх39" [ref=e77]
+              - cell "Nokian Hakkapeliitta R5 Зимняя · с дисками" [ref=e78]:
+                - generic [ref=e79]: Nokian Hakkapeliitta R5
+                - generic [ref=e80]: Зимняя · с дисками
+              - cell "4" [ref=e81]
+              - cell "11.04.2026" [ref=e82]
+              - cell "На хранении" [ref=e83]:
+                - generic [ref=e84]: На хранении
+              - cell "Изменить Печать" [ref=e85]:
+                - link "Изменить" [ref=e86] [cursor=pointer]:
+                  - /url: /orders/1/edit
+                - link "Печать" [ref=e87] [cursor=pointer]:
+                  - /url: /orders/1/print
+        - generic [ref=e88]:
+          - generic [ref=e89]:
+            - generic [ref=e90]: "На странице:"
+            - combobox [ref=e91]:
+              - option "20" [selected]
+              - option "50"
+              - option "100"
+          - generic [ref=e92]: 1-1 из 1

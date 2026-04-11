@@ -1,0 +1,79 @@
+- generic [active] [ref=e1]:
+  - complementary [ref=e2]:
+    - link "Хранение шин ИП Елисеев А.Л." [ref=e4] [cursor=pointer]:
+      - /url: /orders
+      - img [ref=e5]
+      - generic [ref=e9]:
+        - generic [ref=e10]: Хранение шин
+        - generic [ref=e11]: ИП Елисеев А.Л.
+    - navigation [ref=e12]:
+      - link "Записи" [ref=e13] [cursor=pointer]:
+        - /url: /orders
+      - link "Пользователи" [ref=e14] [cursor=pointer]:
+        - /url: /users
+      - link "Настройки" [ref=e15] [cursor=pointer]:
+        - /url: /settings
+      - link "Журнал" [ref=e16] [cursor=pointer]:
+        - /url: /audit-log
+    - generic [ref=e17]:
+      - generic [ref=e18]: testadmin
+      - button "Выход" [ref=e20] [cursor=pointer]
+  - main [ref=e21]:
+    - generic [ref=e22]:
+      - generic [ref=e23]:
+        - generic [ref=e24]:
+          - heading "Записи" [level=1] [ref=e25]
+          - paragraph [ref=e26]: "Всего: 0 · На хранении: 0 · Выдано: 0"
+        - link "Новая запись" [ref=e27] [cursor=pointer]:
+          - /url: /orders/new
+      - generic [ref=e29]:
+        - textbox "Поиск по всем полям..." [ref=e31]
+        - generic [ref=e32]:
+          - generic [ref=e33]:
+            - generic [ref=e34]: N заявки
+            - textbox "N" [ref=e35]
+          - generic [ref=e36]:
+            - generic [ref=e37]: ФИО
+            - textbox "Имя" [ref=e38]
+          - generic [ref=e39]:
+            - generic [ref=e40]: Телефон
+            - textbox "Телефон" [ref=e41]
+          - generic [ref=e42]:
+            - generic [ref=e43]: Номер авто
+            - textbox "Авто" [ref=e44]
+          - generic [ref=e45]:
+            - generic [ref=e46]: Статус
+            - combobox [ref=e47]:
+              - option "Все" [selected]
+              - option "На хранении"
+              - option "Выдано"
+          - generic [ref=e48]:
+            - generic [ref=e49]: Сезон
+            - combobox [ref=e50]:
+              - option "Все" [selected]
+              - option "Зимняя"
+              - option "Летняя"
+              - option "Всесезонная"
+      - generic [ref=e52]:
+        - table [ref=e54]:
+          - rowgroup [ref=e55]:
+            - row "N Клиент Авто Шины Шт. Дата Статус Действия" [ref=e56]:
+              - columnheader "N" [ref=e57]
+              - columnheader "Клиент" [ref=e58]
+              - columnheader "Авто" [ref=e59]
+              - columnheader "Шины" [ref=e60]
+              - columnheader "Шт." [ref=e61]
+              - columnheader "Дата" [ref=e62]
+              - columnheader "Статус" [ref=e63]
+              - columnheader "Действия" [ref=e64]
+          - rowgroup [ref=e65]:
+            - row "Записи не найдены" [ref=e66]:
+              - cell "Записи не найдены" [ref=e67]
+        - generic [ref=e68]:
+          - generic [ref=e69]:
+            - generic [ref=e70]: "На странице:"
+            - combobox [ref=e71]:
+              - option "20" [selected]
+              - option "50"
+              - option "100"
+          - generic [ref=e72]: Нет записей

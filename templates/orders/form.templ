@@ -176,11 +176,11 @@ templ Form(data OrderFormData) {
 			</div>
 			if data.IsEdit && data.Order != nil && data.Order.Status == "stored" {
 				<div class="mb-6">
-					<form method="POST" action={ templ.SafeURL(fmt.Sprintf("/orders/%d/status", data.Order.ID)) } class="inline">
+					<form id="status-form" method="POST" action={ templ.SafeURL(fmt.Sprintf("/orders/%d/status", data.Order.ID)) }>
 						<input type="hidden" name="_csrf" value={ data.CSRFToken }/>
-						<button type="submit"
+						<button type="button"
 							class="px-4 py-2 bg-amber-500 text-white text-sm font-medium rounded-md hover:bg-amber-600 transition-colors"
-							onclick="return confirm('Отметить заказ как выданный?')">
+							@click="confirmText = 'Отметить заказ как выданный? Это действие нельзя отменить.'; confirmAction = () => document.getElementById('status-form').submit(); confirmOpen = true">
 							Отметить как выдано
 						</button>
 					</form>
