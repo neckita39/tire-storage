@@ -360,6 +360,20 @@ func (h *Handler) parseOrderForm(c echo.Context) (*model.Order, map[string]strin
 	}
 	if order.ClientPhone == "" {
 		errors["client_phone"] = "Обязательное поле"
+	} else {
+		digits := strings.Map(func(r rune) rune {
+			if r >= '0' && r <= '9' {
+				return r
+			}
+			return -1
+		}, order.ClientPhone)
+		if len(digits) == 11 && (digits[0] == '7' || digits[0] == '8') {
+			order.ClientPhone = "+7" + digits[1:]
+		} else if len(digits) == 10 {
+			order.ClientPhone = "+7" + digits
+		} else {
+			errors["client_phone"] = "Введите номер в формате +7 (XXX) XXX-XX-XX"
+		}
 	}
 	if order.CarPlate == "" {
 		errors["car_plate"] = "Обязательное поле"
