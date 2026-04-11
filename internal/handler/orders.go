@@ -149,11 +149,6 @@ func (h *Handler) OrderCreate(c echo.Context) error {
 	action := c.FormValue("action")
 	if action == "save_and_print" {
 		if isHTMX(c) {
-			// Close panel and redirect to print page
-			hxTrigger(c, map[string]interface{}{
-				"closePanel":   true,
-				"refreshTable": true,
-			})
 			c.Response().Header().Set("HX-Redirect", fmt.Sprintf("/orders/%d/print", order.ID))
 			return c.NoContent(http.StatusNoContent)
 		}
@@ -258,10 +253,6 @@ func (h *Handler) OrderUpdate(c echo.Context) error {
 	action := c.FormValue("action")
 	if action == "save_and_print" {
 		if isHTMX(c) {
-			hxTrigger(c, map[string]interface{}{
-				"closePanel":   true,
-				"refreshTable": true,
-			})
 			c.Response().Header().Set("HX-Redirect", fmt.Sprintf("/orders/%d/print", order.ID))
 			return c.NoContent(http.StatusNoContent)
 		}

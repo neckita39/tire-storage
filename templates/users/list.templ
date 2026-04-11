@@ -7,9 +7,9 @@ import (
 )
 
 templ List(usersList []model.User, currentUserID int, username string, role string, csrfToken string, flash string) {
-	@templates.Layout("Администратористраторы", username, role, csrfToken, flash) {
+	@templates.Layout("Администраторы", username, role, csrfToken, flash) {
 		<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
-			<h1 class="text-2xl font-bold text-stone-900">Администратористраторы</h1>
+			<h1 class="text-2xl font-bold text-stone-900">Администраторы</h1>
 			<a href="/users/new" class="inline-flex items-center px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 transition-colors">
 				Добавить администратора
 			</a>

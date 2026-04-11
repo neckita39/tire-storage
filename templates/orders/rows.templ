@@ -78,13 +78,16 @@ templ Rows(orders []model.Order, total int, page int, pageSize int, search strin
 		</div>
 	</div>
 	<script>
-		document.querySelectorAll('.dblclick-row').forEach(function(row) {
-			row.addEventListener('dblclick', function() {
-				var url = row.getAttribute('data-edit-url');
-				htmx.ajax('GET', url, {target: '#slide-panel-content', swap: 'innerHTML'});
-				window.dispatchEvent(new CustomEvent('panel-open'));
+		if (!window._dblclickDelegated) {
+			window._dblclickDelegated = true;
+			document.addEventListener('dblclick', function(e) {
+				var row = e.target.closest('.dblclick-row');
+				if (row && !e.target.closest('button, a, form')) {
+					htmx.ajax('GET', row.getAttribute('data-edit-url'), {target: '#slide-panel-content', swap: 'innerHTML'});
+					window.dispatchEvent(new CustomEvent('panel-open'));
+				}
 			});
-		});
+		}
 	</script>
 }
 

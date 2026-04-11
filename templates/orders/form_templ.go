@@ -754,7 +754,7 @@ func formContent(data OrderFormData) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<div class=\"flex flex-col sm:flex-row gap-3\"><button type=\"submit\" name=\"action\" value=\"save\" class=\"px-6 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 transition-colors\">Сохранить</button> <button type=\"submit\" name=\"action\" value=\"save_and_print\" class=\"px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 transition-colors\">Сохранить и печатать</button> <button type=\"button\" @click=\"$dispatch('panel-close')\" class=\"px-6 py-2 bg-stone-200 text-stone-700 text-sm font-medium rounded-md hover:bg-stone-300 text-center transition-colors\">Отмена</button></div></form>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<div class=\"flex flex-col sm:flex-row gap-3\"><button type=\"submit\" name=\"action\" value=\"save\" class=\"px-6 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 transition-colors\">Сохранить</button> <button type=\"submit\" name=\"action\" value=\"save_and_print\" class=\"px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 transition-colors\">Сохранить и печатать</button> <a href=\"/orders\" @click.prevent=\"if(document.getElementById('slide-panel')) { $dispatch('panel-close') } else { window.location='/orders' }\" class=\"px-6 py-2 bg-stone-200 text-stone-700 text-sm font-medium rounded-md hover:bg-stone-300 text-center transition-colors cursor-pointer\">Отмена</a></div></form>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

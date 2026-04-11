@@ -208,10 +208,10 @@ templ formContent(data OrderFormData) {
 				class="px-6 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 transition-colors">
 				Сохранить и печатать
 			</button>
-			<button type="button" @click="$dispatch('panel-close')"
-				class="px-6 py-2 bg-stone-200 text-stone-700 text-sm font-medium rounded-md hover:bg-stone-300 text-center transition-colors">
+			<a href="/orders" @click.prevent="if(document.getElementById('slide-panel')) { $dispatch('panel-close') } else { window.location='/orders' }"
+				class="px-6 py-2 bg-stone-200 text-stone-700 text-sm font-medium rounded-md hover:bg-stone-300 text-center transition-colors cursor-pointer">
 				Отмена
-			</button>
+			</a>
 		</div>
 	</form>
 }

@@ -47,7 +47,7 @@ func List(usersList []model.User, currentUserID int, username string, role strin
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4\"><h1 class=\"text-2xl font-bold text-stone-900\">Администратористраторы</h1><a href=\"/users/new\" class=\"inline-flex items-center px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 transition-colors\">Добавить администратора</a></div><div class=\"bg-white rounded-lg shadow-sm border border-stone-200 overflow-hidden\"><div class=\"overflow-x-auto\"><table class=\"min-w-full divide-y divide-stone-200\"><thead class=\"bg-stone-50\"><tr><th class=\"px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase\">Логин</th><th class=\"px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase\">Роль</th><th class=\"px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase\">Статус</th><th class=\"px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase\">Создан</th><th class=\"px-4 py-3 text-right text-xs font-medium text-stone-500 uppercase\">Действия</th></tr></thead> <tbody class=\"bg-white divide-y divide-stone-200\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4\"><h1 class=\"text-2xl font-bold text-stone-900\">Администраторы</h1><a href=\"/users/new\" class=\"inline-flex items-center px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 transition-colors\">Добавить администратора</a></div><div class=\"bg-white rounded-lg shadow-sm border border-stone-200 overflow-hidden\"><div class=\"overflow-x-auto\"><table class=\"min-w-full divide-y divide-stone-200\"><thead class=\"bg-stone-50\"><tr><th class=\"px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase\">Логин</th><th class=\"px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase\">Роль</th><th class=\"px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase\">Статус</th><th class=\"px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase\">Создан</th><th class=\"px-4 py-3 text-right text-xs font-medium text-stone-500 uppercase\">Действия</th></tr></thead> <tbody class=\"bg-white divide-y divide-stone-200\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -231,7 +231,7 @@ func List(usersList []model.User, currentUserID int, username string, role strin
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = templates.Layout("Администратористраторы", username, role, csrfToken, flash).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = templates.Layout("Администраторы", username, role, csrfToken, flash).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

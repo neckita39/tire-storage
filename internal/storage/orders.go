@@ -260,10 +260,16 @@ func (s *OrderStore) UpdateStatus(id int, status string, returnedDate *time.Time
 }
 
 func (s *OrderStore) Delete(id int) error {
-	_, err := s.db.Exec("DELETE FROM orders WHERE id = ?", id)
+	result, err := s.db.Exec("DELETE FROM orders WHERE id = ?", id)
 	if err != nil {
 		return fmt.Errorf("delete order: %w", err)
 	}
-	s.search.DeleteIndex(id)
+	rows, _ := result.RowsAffected()
+	if rows == 0 {
+		return fmt.Errorf("order %d not found", id)
+	}
+	if err := s.search.DeleteIndex(id); err != nil {
+		fmt.Printf("warning: failed to delete FTS index for order %d: %v\n", id, err)
+	}
 	return nil
 }

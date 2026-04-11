@@ -28,7 +28,7 @@ templ Layout(title string, username string, role string, csrfToken string, flash
 			document.addEventListener('refreshTable', function() {
 				var table = document.getElementById('orders-table');
 				if (table) {
-					htmx.ajax('GET', '/orders', {target: '#orders-table', swap: 'innerHTML'});
+					htmx.ajax('GET', '/orders', {target: '#orders-table', swap: 'innerHTML', headers: {'HX-Request': 'true'}});
 				}
 			});
 			document.addEventListener('showToast', function(evt) {
