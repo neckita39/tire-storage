@@ -82,6 +82,8 @@ func (h *Handler) APIOrdersList(c echo.Context) error {
 		CarPlate:    strings.TrimSpace(c.QueryParam("car_plate")),
 		Page:        page,
 		PageSize:    pageSize,
+		SortBy:      c.QueryParam("sort_by"),
+		SortDir:     c.QueryParam("sort_dir"),
 	}
 
 	// Parse order_id filter

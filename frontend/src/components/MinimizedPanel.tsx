@@ -34,11 +34,6 @@ export function useMinimized() {
     })
   }
 
-  function restore(id: number) {
-    setItems((prev) => prev.filter((i) => i.id !== id))
-    return id
-  }
-
   function remove(id: number) {
     setItems((prev) => prev.filter((i) => i.id !== id))
   }
@@ -47,7 +42,7 @@ export function useMinimized() {
     setItems([])
   }
 
-  return { items, minimize, restore, remove, clearAll }
+  return { items, minimize, remove, clearAll }
 }
 
 interface MinimizedPanelProps {

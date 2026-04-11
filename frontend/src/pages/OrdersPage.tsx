@@ -1,7 +1,6 @@
 import { useState, useMemo, useCallback, useEffect, useRef, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { useOrders, useCreateOrder, useUpdateOrder, useUpdateOrderStatus, useDeleteOrder } from '../api/orders'
-import { ApiRequestError } from '../api/client'
+import { ApiRequestError, apiGet } from '../api/client'
 import SlideOver from '../components/SlideOver'
 import Badge from '../components/Badge'
 import FormField from '../components/FormField'
@@ -485,21 +484,22 @@ function Pagination({ page, pageSize, total, onPageChange, onPageSizeChange }: P
 /* ────────── OrdersPage ────────── */
 
 export default function OrdersPage() {
-  const [searchParams, setSearchParams] = useSearchParams()
   const [slideOrder, setSlideOrder] = useState<Order | null | 'new'>(null)
   const { toast } = useToast()
   const minimized = useMinimized()
 
-  // Read params
-  const search = searchParams.get('search') || ''
-  const orderId = searchParams.get('order_id') || ''
-  const clientName = searchParams.get('client_name') || ''
-  const clientPhone = searchParams.get('client_phone') || ''
-  const carPlate = searchParams.get('car_plate') || ''
-  const status = searchParams.get('status') || ''
-  const seasonality = searchParams.get('seasonality') || ''
-  const page = Number(searchParams.get('page')) || 1
-  const pageSize = Number(searchParams.get('page_size')) || 20
+  // Filter state (in memory, not URL)
+  const [search, setSearch] = useState('')
+  const [orderId, setOrderId] = useState('')
+  const [clientName, setClientName] = useState('')
+  const [clientPhone, setClientPhone] = useState('')
+  const [carPlate, setCarPlate] = useState('')
+  const [status, setStatus] = useState('')
+  const [seasonality, setSeasonality] = useState('')
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(20)
+  const [sortBy, setSortBy] = useState('id')
+  const [sortDir, setSortDir] = useState('desc')
 
   // Debounced search
   const searchRef = useRef(search)
@@ -529,46 +529,56 @@ export default function OrdersPage() {
     if (seasonality) p.seasonality = seasonality
     p.page = String(page)
     p.page_size = String(pageSize)
+    p.sort_by = sortBy
+    p.sort_dir = sortDir
     return p
-  }, [debouncedSearch, orderId, clientName, clientPhone, carPlate, status, seasonality, page, pageSize])
+  }, [debouncedSearch, orderId, clientName, clientPhone, carPlate, status, seasonality, page, pageSize, sortBy, sortDir])
 
   const { data, isLoading } = useOrders(queryParams)
-  const showSkeleton = isLoading && !data // Only show skeleton on first load
+  const showSkeleton = isLoading && !data
 
-  const setParam = useCallback(
-    (key: string, value: string) => {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev)
-        if (value) {
-          next.set(key, value)
-        } else {
-          next.delete(key)
-        }
-        // Reset page when filters change
-        if (key !== 'page' && key !== 'page_size') {
-          next.delete('page')
-        }
-        return next
-      })
-    },
-    [setSearchParams],
-  )
+  const setFilter = useCallback((key: string, value: string) => {
+    switch (key) {
+      case 'search': setSearch(value); break
+      case 'order_id': setOrderId(value); break
+      case 'client_name': setClientName(value); break
+      case 'client_phone': setClientPhone(value); break
+      case 'car_plate': setCarPlate(value); break
+      case 'status': setStatus(value); break
+      case 'seasonality': setSeasonality(value); break
+      case 'page': setPage(Number(value) || 1); return
+      case 'page_size': setPageSize(Number(value) || 20); return
+    }
+    setPage(1) // Reset page on filter change
+  }, [])
 
   function resetFilters() {
-    setSearchParams({})
+    setSearch(''); setOrderId(''); setClientName(''); setClientPhone('')
+    setCarPlate(''); setStatus(''); setSeasonality(''); setPage(1)
+  }
+
+  function toggleSort(col: string) {
+    if (sortBy === col && sortDir === 'desc') {
+      setSortDir('asc')
+    } else if (sortBy === col && sortDir === 'asc') {
+      setSortBy('id'); setSortDir('desc') // Reset to default
+    } else {
+      setSortBy(col); setSortDir('desc')
+    }
+  }
+
+  function sortIndicator(col: string): string {
+    if (sortBy !== col) return '⇅'
+    return sortDir === 'asc' ? '↑' : '↓'
   }
 
   function handlePageChange(p: number) {
-    setParam('page', String(p))
+    setPage(p)
   }
 
   function handlePageSizeChange(s: number) {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev)
-      next.set('page_size', String(s))
-      next.delete('page')
-      return next
-    })
+    setPageSize(s)
+    setPage(1)
   }
 
   function handlePrint(e: React.MouseEvent, orderId: number) {
@@ -610,7 +620,7 @@ export default function OrdersPage() {
           <input
             type="text"
             value={search}
-            onChange={(e) => setParam('search', e.target.value)}
+            onChange={(e) => setFilter('search', e.target.value)}
             placeholder="Поиск по ФИО, телефону, номеру авто, названию шин..."
             className="flex-1 rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
           />
@@ -628,34 +638,34 @@ export default function OrdersPage() {
             <input
               type="text"
               value={orderId}
-              onChange={(e) => setParam('order_id', e.target.value)}
+              onChange={(e) => setFilter('order_id', e.target.value)}
               placeholder="№ заявки"
               className="rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
             <input
               type="text"
               value={clientName}
-              onChange={(e) => setParam('client_name', e.target.value)}
+              onChange={(e) => setFilter('client_name', e.target.value)}
               placeholder="ФИО"
               className="rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
             <input
               type="text"
               value={clientPhone}
-              onChange={(e) => setParam('client_phone', e.target.value)}
+              onChange={(e) => setFilter('client_phone', e.target.value)}
               placeholder="Телефон"
               className="rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
             <input
               type="text"
               value={carPlate}
-              onChange={(e) => setParam('car_plate', e.target.value)}
+              onChange={(e) => setFilter('car_plate', e.target.value)}
               placeholder="Номер авто"
               className="rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
             <select
               value={status}
-              onChange={(e) => setParam('status', e.target.value)}
+              onChange={(e) => setFilter('status', e.target.value)}
               className="rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
             >
               <option value="">Все статусы</option>
@@ -664,7 +674,7 @@ export default function OrdersPage() {
             </select>
             <select
               value={seasonality}
-              onChange={(e) => setParam('seasonality', e.target.value)}
+              onChange={(e) => setFilter('seasonality', e.target.value)}
               className="rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
             >
               <option value="">Все сезоны</option>
@@ -703,12 +713,20 @@ export default function OrdersPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-stone-50 border-b border-stone-200">
-                <th className="text-left px-4 py-3 font-medium text-stone-500">&#8470;</th>
+                <th className="text-left px-4 py-3 font-medium text-stone-500">
+                  <button onClick={() => toggleSort('id')} className="inline-flex items-center gap-1 hover:text-amber-700 cursor-pointer transition-colors">
+                    &#8470; {sortIndicator('id')}
+                  </button>
+                </th>
                 <th className="text-left px-4 py-3 font-medium text-stone-500">Клиент</th>
                 <th className="text-left px-4 py-3 font-medium text-stone-500">Авто</th>
                 <th className="text-left px-4 py-3 font-medium text-stone-500">Шины</th>
                 <th className="text-left px-4 py-3 font-medium text-stone-500">Шт.</th>
-                <th className="text-left px-4 py-3 font-medium text-stone-500">Дата</th>
+                <th className="text-left px-4 py-3 font-medium text-stone-500">
+                  <button onClick={() => toggleSort('received_date')} className="inline-flex items-center gap-1 hover:text-amber-700 cursor-pointer transition-colors">
+                    Дата {sortIndicator('received_date')}
+                  </button>
+                </th>
                 <th className="text-left px-4 py-3 font-medium text-stone-500">Статус</th>
                 <th className="text-left px-4 py-3 font-medium text-stone-500">Действия</th>
               </tr>
@@ -820,10 +838,19 @@ export default function OrdersPage() {
       {/* Minimized panel */}
       <MinimizedPanel
         items={minimized.items}
-        onRestore={(id) => {
+        onRestore={async (id) => {
           minimized.remove(id)
-          const order = data?.orders?.find((o) => o.id === id)
-          if (order) setSlideOrder(order)
+          const cached = data?.orders?.find((o) => o.id === id)
+          if (cached) {
+            setSlideOrder(cached)
+          } else {
+            try {
+              const res = await apiGet<{ order: Order }>(`/api/orders/${id}`)
+              setSlideOrder(res.order)
+            } catch {
+              toast('Запись не найдена', 'error')
+            }
+          }
         }}
         onRemove={(id) => minimized.remove(id)}
         onClearAll={() => minimized.clearAll()}

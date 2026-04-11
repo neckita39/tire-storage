@@ -20,6 +20,8 @@ type OrderFilter struct {
 	CarPlate    string
 	Page        int
 	PageSize    int
+	SortBy      string // "id", "received_date" — default "id"
+	SortDir     string // "asc", "desc" — default "desc"
 }
 
 // OrderStore provides CRUD operations for tire storage orders.
@@ -208,8 +210,8 @@ func (s *OrderStore) List(filter OrderFilter) ([]model.Order, int, error) {
 			orders.received_date, orders.storage_until, orders.price, orders.status, orders.returned_date,
 			orders.consent_given, orders.notes, orders.created_by, orders.created_at, orders.updated_at
 		FROM orders %s %s
-		ORDER BY orders.id DESC
-		LIMIT ? OFFSET ?`, join, whereClause)
+		ORDER BY %s
+		LIMIT ? OFFSET ?`, join, whereClause, orderClause(filter))
 
 	queryArgs := append(args, filter.PageSize, offset)
 	rows, err := s.db.Query(dataQuery, queryArgs...)
@@ -239,6 +241,20 @@ func (s *OrderStore) List(filter OrderFilter) ([]model.Order, int, error) {
 	}
 
 	return orders, total, nil
+}
+
+// orderClause builds a safe ORDER BY clause from filter params.
+func orderClause(f OrderFilter) string {
+	col := "orders.id"
+	switch f.SortBy {
+	case "received_date":
+		col = "orders.received_date"
+	}
+	dir := "DESC"
+	if f.SortDir == "asc" {
+		dir = "ASC"
+	}
+	return col + " " + dir
 }
 
 // CountByStatus returns the total count and stored count for orders.
