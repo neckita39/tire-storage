@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -14,6 +15,17 @@ import (
 
 	"github.com/labstack/echo/v4"
 )
+
+// isHTMX returns true if the request was made by HTMX.
+func isHTMX(c echo.Context) bool {
+	return c.Request().Header.Get("HX-Request") == "true"
+}
+
+// hxTrigger sets the HX-Trigger response header with the given events as JSON.
+func hxTrigger(c echo.Context, events map[string]interface{}) {
+	b, _ := json.Marshal(events)
+	c.Response().Header().Set("HX-Trigger", string(b))
+}
 
 // OrdersList handles GET /orders — lists orders with filters, search, and pagination.
 // For HTMX requests, returns only the rows partial.
@@ -78,6 +90,7 @@ func intPtrToStr(p *int) string {
 }
 
 // OrderNew handles GET /orders/new — renders empty order form.
+// For HTMX requests, returns just the form partial (for slide-over panel).
 func (h *Handler) OrderNew(c echo.Context) error {
 	_, username, role := middleware.GetUserFromContext(c)
 	data := orders.OrderFormData{
@@ -88,25 +101,32 @@ func (h *Handler) OrderNew(c echo.Context) error {
 		Username:  username,
 		Role:      role,
 	}
+	if isHTMX(c) {
+		return orders.FormPartial(data).Render(c.Request().Context(), c.Response())
+	}
 	return orders.Form(data).Render(c.Request().Context(), c.Response())
 }
 
 // OrderCreate handles POST /orders — validates and creates a new order.
+// For HTMX requests: on validation error returns FormPartial; on success returns 204 + HX-Trigger headers.
 func (h *Handler) OrderCreate(c echo.Context) error {
 	userID, username, role := middleware.GetUserFromContext(c)
 
-	order, errors := h.parseOrderForm(c)
+	order, errs := h.parseOrderForm(c)
 	order.CreatedBy = userID
 	order.Status = "stored"
 
-	if len(errors) > 0 {
+	if len(errs) > 0 {
 		data := orders.OrderFormData{
 			Order:     order,
 			IsEdit:    false,
-			Errors:    errors,
+			Errors:    errs,
 			CSRFToken: csrfToken(c),
 			Username:  username,
 			Role:      role,
+		}
+		if isHTMX(c) {
+			return orders.FormPartial(data).Render(c.Request().Context(), c.Response())
 		}
 		return orders.Form(data).Render(c.Request().Context(), c.Response())
 	}
@@ -120,12 +140,33 @@ func (h *Handler) OrderCreate(c echo.Context) error {
 			Username:  username,
 			Role:      role,
 		}
+		if isHTMX(c) {
+			return orders.FormPartial(data).Render(c.Request().Context(), c.Response())
+		}
 		return orders.Form(data).Render(c.Request().Context(), c.Response())
 	}
 
 	action := c.FormValue("action")
 	if action == "save_and_print" {
+		if isHTMX(c) {
+			// Close panel and redirect to print page
+			hxTrigger(c, map[string]interface{}{
+				"closePanel":   true,
+				"refreshTable": true,
+			})
+			c.Response().Header().Set("HX-Redirect", fmt.Sprintf("/orders/%d/print", order.ID))
+			return c.NoContent(http.StatusNoContent)
+		}
 		return c.Redirect(http.StatusFound, fmt.Sprintf("/orders/%d/print", order.ID))
+	}
+
+	if isHTMX(c) {
+		hxTrigger(c, map[string]interface{}{
+			"closePanel":   true,
+			"refreshTable": true,
+			"showToast":    map[string]string{"message": fmt.Sprintf("Запись №%d создана", order.ID)},
+		})
+		return c.NoContent(http.StatusNoContent)
 	}
 
 	h.setFlash(c, "Запись успешно создана")
@@ -133,6 +174,7 @@ func (h *Handler) OrderCreate(c echo.Context) error {
 }
 
 // OrderEdit handles GET /orders/:id/edit — renders order edit form.
+// For HTMX requests, returns just the form partial (for slide-over panel).
 func (h *Handler) OrderEdit(c echo.Context) error {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -156,10 +198,14 @@ func (h *Handler) OrderEdit(c echo.Context) error {
 		Role:      role,
 		Flash:     flash,
 	}
+	if isHTMX(c) {
+		return orders.FormPartial(data).Render(c.Request().Context(), c.Response())
+	}
 	return orders.Form(data).Render(c.Request().Context(), c.Response())
 }
 
 // OrderUpdate handles POST /orders/:id — validates and updates an order.
+// For HTMX requests: on validation error returns FormPartial; on success returns 204 + HX-Trigger headers.
 func (h *Handler) OrderUpdate(c echo.Context) error {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -173,20 +219,23 @@ func (h *Handler) OrderUpdate(c echo.Context) error {
 
 	_, username, role := middleware.GetUserFromContext(c)
 
-	order, errors := h.parseOrderForm(c)
+	order, errs := h.parseOrderForm(c)
 	order.ID = id
 	order.Status = existing.Status
 	order.ReturnedDate = existing.ReturnedDate
 	order.CreatedBy = existing.CreatedBy
 
-	if len(errors) > 0 {
+	if len(errs) > 0 {
 		data := orders.OrderFormData{
 			Order:     order,
 			IsEdit:    true,
-			Errors:    errors,
+			Errors:    errs,
 			CSRFToken: csrfToken(c),
 			Username:  username,
 			Role:      role,
+		}
+		if isHTMX(c) {
+			return orders.FormPartial(data).Render(c.Request().Context(), c.Response())
 		}
 		return orders.Form(data).Render(c.Request().Context(), c.Response())
 	}
@@ -200,12 +249,32 @@ func (h *Handler) OrderUpdate(c echo.Context) error {
 			Username:  username,
 			Role:      role,
 		}
+		if isHTMX(c) {
+			return orders.FormPartial(data).Render(c.Request().Context(), c.Response())
+		}
 		return orders.Form(data).Render(c.Request().Context(), c.Response())
 	}
 
 	action := c.FormValue("action")
 	if action == "save_and_print" {
+		if isHTMX(c) {
+			hxTrigger(c, map[string]interface{}{
+				"closePanel":   true,
+				"refreshTable": true,
+			})
+			c.Response().Header().Set("HX-Redirect", fmt.Sprintf("/orders/%d/print", order.ID))
+			return c.NoContent(http.StatusNoContent)
+		}
 		return c.Redirect(http.StatusFound, fmt.Sprintf("/orders/%d/print", order.ID))
+	}
+
+	if isHTMX(c) {
+		hxTrigger(c, map[string]interface{}{
+			"closePanel":   true,
+			"refreshTable": true,
+			"showToast":    map[string]string{"message": fmt.Sprintf("Запись №%d обновлена", order.ID)},
+		})
+		return c.NoContent(http.StatusNoContent)
 	}
 
 	h.setFlash(c, fmt.Sprintf("Запись №%d обновлена", order.ID))
@@ -213,6 +282,8 @@ func (h *Handler) OrderUpdate(c echo.Context) error {
 }
 
 // OrderUpdateStatus handles POST /orders/:id/status — marks order as returned.
+// For HTMX requests from the table: returns the updated row HTML.
+// For HTMX requests from the slide-over panel: returns 204 + HX-Trigger headers.
 func (h *Handler) OrderUpdateStatus(c echo.Context) error {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -222,6 +293,29 @@ func (h *Handler) OrderUpdateStatus(c echo.Context) error {
 	now := time.Now()
 	if err := h.OrderStore.UpdateStatus(id, "returned", &now); err != nil {
 		return echo.NewHTTPError(http.StatusInternalServerError, "Ошибка обновления статуса")
+	}
+
+	if isHTMX(c) {
+		// Check if request came from the table row (hx-target="closest tr") or the panel
+		hxTarget := c.Request().Header.Get("HX-Target")
+		if hxTarget == "slide-panel-content" {
+			// Request from the slide-over panel form
+			hxTrigger(c, map[string]interface{}{
+				"closePanel":   true,
+				"refreshTable": true,
+				"showToast":    map[string]string{"message": fmt.Sprintf("Запись №%d отмечена как выданная", id)},
+			})
+			return c.NoContent(http.StatusNoContent)
+		}
+		// Request from inline table button — return updated row
+		order, err := h.OrderStore.GetByID(id)
+		if err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError, "Ошибка загрузки записи")
+		}
+		hxTrigger(c, map[string]interface{}{
+			"showToast": map[string]string{"message": fmt.Sprintf("Запись №%d отмечена как выданная", id)},
+		})
+		return orders.OrderRow(*order, csrfToken(c)).Render(c.Request().Context(), c.Response())
 	}
 
 	h.setFlash(c, fmt.Sprintf("Запись №%d отмечена как выданная", id))
@@ -239,6 +333,15 @@ func (h *Handler) OrderDelete(c echo.Context) error {
 	}
 
 	h.logAudit(c, "delete", "order", &id, "")
+
+	if isHTMX(c) {
+		hxTrigger(c, map[string]interface{}{
+			"showToast": map[string]string{"message": fmt.Sprintf("Запись №%d удалена", id)},
+		})
+		// Return 200 with empty body — row will be removed by hx-swap="delete"
+		return c.String(http.StatusOK, "")
+	}
+
 	h.setFlash(c, fmt.Sprintf("Запись №%d удалена", id))
 	return c.Redirect(http.StatusFound, "/orders")
 }

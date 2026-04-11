@@ -18,9 +18,14 @@ templ List(ordersList []model.Order, total int, page int, pageSize int, search s
 					{ fmt.Sprintf("Всего: %d", totalAll) } · { fmt.Sprintf("На хранении: %d", stored) } · { fmt.Sprintf("Выдано: %d", returned) }
 				</p>
 			</div>
-			<a href="/orders/new" class="inline-flex items-center px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 transition-colors">
+			<button type="button"
+				hx-get="/orders/new"
+				hx-target="#slide-panel-content"
+				hx-swap="innerHTML"
+				@click="$dispatch('panel-open')"
+				class="inline-flex items-center px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-700 transition-colors">
 				+ Новая запись
-			</a>
+			</button>
 		</div>
 		<!-- Search and filters -->
 		<form id="filters-form" class="bg-white rounded-lg shadow-sm border border-stone-200 p-4 mb-6">
