@@ -28,6 +28,8 @@ vendor/
 *.db-journal
 *.db-shm
 *.db-wal
+/backups/
+/.deploy.lock
 
 # Environment
 .env

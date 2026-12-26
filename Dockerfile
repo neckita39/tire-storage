@@ -10,7 +10,7 @@ RUN npm run build
 FROM golang:1.24-alpine AS backend
 RUN apk add --no-cache git gcc musl-dev
 # Install templ CLI (needed for print template)
-RUN go install github.com/a-h/templ/cmd/templ@latest
+RUN go install github.com/a-h/templ/cmd/templ@v0.3.1001
 WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download

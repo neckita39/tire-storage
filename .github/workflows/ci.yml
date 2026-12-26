@@ -5,6 +5,10 @@ on:
     branches: ["*"]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   lint-and-test:
@@ -12,40 +16,68 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Build frontend
-        run: cd frontend && npm ci && npm run build
-
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
           go-version: "1.24"
 
       - name: Generate templ
-        run: go install github.com/a-h/templ/cmd/templ@latest && templ generate
+        run: go install github.com/a-h/templ/cmd/templ@v0.3.1001 && templ generate
 
       - name: Go vet
-        run: go vet ./...
+        run: go vet -tags fts5 ./...
 
       - name: Run tests
         run: CGO_ENABLED=1 go test -tags fts5 ./...
 
-  deploy:
+  image:
+    name: Build and verify image, deploy main
     runs-on: ubuntu-latest
     needs: lint-and-test
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    concurrency: tire-image-${{ github.ref }}
+    timeout-minutes: 20
     steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1
+      - uses: actions/checkout@v4
         with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          script: |
-            cd /opt/tire-storage
-            git pull origin main
-            docker compose up -d --build
+          persist-credentials: false
+
+      - name: Build and smoke-test the production image
+        shell: bash
+        run: |
+          docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" -t tire-storage-app:candidate .
+          container=$(docker run --network none -d -e SESSION_SECRET=smoke-test-only tire-storage-app:candidate)
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+          for attempt in {1..20}; do
+            if docker exec "$container" wget -qO- http://127.0.0.1:8080/health 2>/dev/null | grep -q '"status":"ok"'; then
+              docker exec "$container" wget -qO- http://127.0.0.1:8080/ | grep -q 'id="root"'
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+
+      - name: Send the verified image to the production receiver
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        shell: bash
+        env:
+          SSH_HOST: ${{ secrets.FORNEX_SSH_HOST }}
+          SSH_USER: ${{ secrets.FORNEX_SSH_USER }}
+          SSH_KEY: ${{ secrets.FORNEX_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.FORNEX_SSH_KNOWN_HOSTS }}
+        run: |
+          # A delayed/retried job must not overwrite a newer production release.
+          main=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [[ "$main" != "$GITHUB_SHA" ]]; then
+            echo "main has advanced, skipping this revision"
+            exit 0
+          fi
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -f "$ssh_dir/key" "$ssh_dir/known_hosts"; rmdir "$ssh_dir"' EXIT
+          printf '%s\n' "${SSH_KEY:?}" > "$ssh_dir/key"
+          printf '%s\n' "${SSH_KNOWN_HOSTS:?}" > "$ssh_dir/known_hosts"
+          docker image save tire-storage-app:candidate | gzip -1 | \
+            ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes \
+              -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+              "${SSH_USER:?}@${SSH_HOST:?}" "deploy $GITHUB_SHA"

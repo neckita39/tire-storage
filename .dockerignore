@@ -1,0 +1,16 @@
+# Send only build inputs, never the server's .env, database or Git history.
+**
+!go.mod
+!go.sum
+!cmd/
+!internal/
+!templates/
+!migrations/
+!static/
+!frontend/
+frontend/node_modules/
+frontend/dist/
+**/.env*
+**/*.db*
+**/*.sqlite*
+**/.DS_Store
